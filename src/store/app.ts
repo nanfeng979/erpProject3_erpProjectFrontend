@@ -4,6 +4,7 @@ import { ref } from 'vue'
 export const useAppStore = defineStore('app', () => {
   const activeSystem = ref<string>('dashboard') // dashboard, goods, cashier
   const sidebarOpened = ref(true)
+  const showSubSidebar = ref<boolean>(true)
 
   function setActiveSystem(system: string) {
     activeSystem.value = system
@@ -13,5 +14,9 @@ export const useAppStore = defineStore('app', () => {
     sidebarOpened.value = !sidebarOpened.value
   }
 
-  return { activeSystem, sidebarOpened, setActiveSystem, toggleSidebar }
+  function toggleSubSidebar() {
+    showSubSidebar.value = !showSubSidebar.value
+  }
+
+  return { activeSystem, sidebarOpened, showSubSidebar, setActiveSystem, toggleSidebar, toggleSubSidebar }
 })

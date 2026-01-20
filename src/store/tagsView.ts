@@ -13,15 +13,29 @@ export const useTagsViewStore = defineStore('tagsView', () => {
   function addView(view: RouteLocationNormalized) {
     if (visitedViews.value.some(v => v.path === view.path)) return
     if (view.meta?.title) {
-        visitedViews.value.push(Object.assign({}, view, {
-            title: view.meta.title || 'no-name'
+      // 首页tag始终排在最前面
+      if (view.path === '/') {
+        visitedViews.value.unshift(Object.assign({}, view, {
+          title: String(view.meta.title || '首页')
         }))
-    }
-    
-    if (view.name && !cachedViews.value.includes(view.name as string)) {
-        if (!view.meta?.noCache) {
-            cachedViews.value.push(view.name as string)
+      } else {
+        // 非首页tag插入到首页后面
+        const homeIndex = visitedViews.value.findIndex(v => v.path === '/')
+        if (homeIndex === 0) {
+          visitedViews.value.splice(1, 0, Object.assign({}, view, {
+            title: String(view.meta.title || 'no-name')
+          }))
+        } else {
+          visitedViews.value.push(Object.assign({}, view, {
+            title: String(view.meta.title || 'no-name')
+          }))
         }
+      }
+    }
+    if (view.name && !cachedViews.value.includes(view.name as string)) {
+      if (!view.meta?.noCache) {
+        cachedViews.value.push(view.name as string)
+      }
     }
   }
 

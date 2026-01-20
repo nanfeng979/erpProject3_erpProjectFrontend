@@ -41,11 +41,11 @@ function addTags() {
 function closeSelectedTag(view: TagView) {
   tagsViewStore.delView(view)
   if (isActive(view)) {
-    toLastView(tagsViewStore.visitedViews, view)
+    toLastView(tagsViewStore.visitedViews)
   }
 }
 
-function toLastView(visitedViews: TagView[], view: TagView) {
+function toLastView(visitedViews: TagView[]) {
   const latestView = visitedViews.slice(-1)[0]
   if (latestView) {
     router.push(latestView.path!)
@@ -78,7 +78,7 @@ onMounted(() => {
       height: 100%;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       overflow-x: auto;
   }
 
@@ -93,9 +93,10 @@ onMounted(() => {
     background: #fff;
     padding: 0 8px;
     font-size: 12px;
-    margin-left: 5px;
     text-decoration: none;
     align-items: center;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
 
     &:first-of-type {
       margin-left: 0;
@@ -105,24 +106,13 @@ onMounted(() => {
       background-color: #42b983;
       color: #fff;
       border-color: #42b983;
-      
-      &::before {
-        content: '';
-        background: #fff;
-        display: inline-block;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        position: relative;
-        margin-right: 5px;
-      }
     }
   }
   
   .icon-close {
       width: 16px;
       height: 16px;
-      margin-left: 5px;
+      margin-left: 4px;
       border-radius: 50%;
       text-align: center;
       transition: all .3s cubic-bezier(.645, .045, .355, 1);

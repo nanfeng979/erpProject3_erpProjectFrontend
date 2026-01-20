@@ -48,7 +48,6 @@
   ├── types/            # TypeScript 类型定义
   ├── utils/            # 工具函数 (request.ts, validate.ts)
   └── views/            # 页面视图 (按业务系统划分文件夹)
-      ├── dashboard/    # 首页
       ├── goods/        # 商品系统
       └── cashier/      # 收银系统
   ```

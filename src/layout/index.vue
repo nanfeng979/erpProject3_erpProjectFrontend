@@ -4,7 +4,9 @@
     <main-sidebar class="main-sidebar-container" />
 
     <!-- Sub Sidebar (Middle) -->
-    <sub-sidebar class="sub-sidebar-container" />
+    <transition name="sub-slide">
+      <sub-sidebar v-if="appStore.showSubSidebar" class="sub-sidebar-container" />
+    </transition>
 
     <!-- Main Content (Right) -->
     <div class="main-container">
@@ -65,6 +67,23 @@ watchEffect(() => {
   background-color: $sub-sidebar-bg;
   flex-shrink: 0;
   border-right: 1px solid #dcdfe6;
+}
+
+/* transition for sub sidebar show/hide */
+.sub-slide-enter-active,
+.sub-slide-leave-active {
+  transition: max-width .28s cubic-bezier(.4,0,.2,1), opacity .2s ease;
+  overflow: hidden;
+}
+.sub-slide-enter-from,
+.sub-slide-leave-to {
+  max-width: 0;
+  opacity: 0;
+}
+.sub-slide-enter-to,
+.sub-slide-leave-from {
+  max-width: $sub-sidebar-width;
+  opacity: 1;
 }
 
 .main-container {

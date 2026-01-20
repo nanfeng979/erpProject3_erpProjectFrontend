@@ -6,14 +6,6 @@
     </div>
     <div 
       class="sys-item" 
-      :class="{ active: appStore.activeSystem === 'dashboard' }"
-      @click="handleSysClick('dashboard')"
-    >
-      <el-icon><HomeFilled /></el-icon>
-      <span>首页</span>
-    </div>
-    <div 
-      class="sys-item" 
       :class="{ active: appStore.activeSystem === 'goods' }"
       @click="handleSysClick('goods')"
     >
@@ -28,12 +20,18 @@
       <el-icon><Money /></el-icon>
       <span>收银</span>
     </div>
+    <div class="toggle-sub" @click="toggleSub" :title="appStore.showSubSidebar ? '收起子侧栏' : '展开子侧栏'">
+      <el-icon class="toggle-icon" :class="{ rotated: !appStore.showSubSidebar }">
+        <ArrowLeft />
+      </el-icon>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useAppStore } from '@/store/app'
 import { useRouter } from 'vue-router'
+import { ArrowLeft } from '@element-plus/icons-vue'
 
 const appStore = useAppStore()
 const router = useRouter()
@@ -46,10 +44,14 @@ function goHome() {
   appStore.setActiveSystem('dashboard')
   router.push('/dashboard')
 }
+
+function toggleSub() {
+  appStore.toggleSubSidebar()
+}
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/variables.scss";
+@use "@/styles/variables.scss" as *;
 
 .main-sidebar {
   display: flex;
@@ -91,6 +93,33 @@ function goHome() {
       background-color: $menu-active-text;
       color: #fff;
     }
+  }
+
+  .toggle-sub {
+    margin-top: auto;
+    width: 100%;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    color: #fff;
+    user-select: none;
+    transition: background .2s;
+  }
+
+  .toggle-sub:hover {
+    background-color: rgba(255,255,255,0.06);
+  }
+  .toggle-icon {
+    font-size: 18px;
+    transition: transform .22s cubic-bezier(.4,0,.2,1);
+    display: inline-flex;
+    transform-origin: center;
+  }
+  .toggle-icon.rotated {
+    transform: rotate(180deg);
   }
 }
 </style>
