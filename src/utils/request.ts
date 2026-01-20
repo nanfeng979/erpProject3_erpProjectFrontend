@@ -1,21 +1,22 @@
 import axios from 'axios'
+import { useUserStore } from '@/store/user'
 
 const service = axios.create({
-  baseURL: import.meta.env.VITE_APP_BASE_API || '', // url = base url + request url
-  timeout: 5000 // request timeout
+  baseURL: 'http://127.0.0.1:8000/v1',
+  timeout: 10000 
 })
 
 // Request interceptor
 service.interceptors.request.use(
   config => {
-    // do something before request is sent
-    // if (store.getters.token) {
-    //   config.headers['X-Token'] = getToken()
-    // }
+    const userStore = useUserStore()
+    if (userStore.token) {
+      // 商业规范：使用 Bearer Token
+      config.headers['Authorization'] = `Bearer ${userStore.token}`
+    }
     return config
   },
   error => {
-    console.log(error) // for debug
     return Promise.reject(error)
   }
 )
@@ -24,16 +25,19 @@ service.interceptors.request.use(
 service.interceptors.response.use(
   response => {
     const res = response.data
-    // if the custom code is not 20000, it is judged as an error.
+    // 兼容 200 或 20000 成功码
     if (res.code !== 200 && res.code !== 20000) {
-      // Message.error(res.message || 'Error')
-      return Promise.reject(new Error(res.message || 'Error'))
+      return Promise.reject(new Error(res.message || '系统异常'))
     } else {
       return res
     }
   },
   error => {
-    console.log('err' + error) // for debug
+    // 处理 401 等常见错误
+    if (error.response && error.response.status === 401) {
+      const userStore = useUserStore()
+      userStore.logout()
+    }
     return Promise.reject(error)
   }
 )

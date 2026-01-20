@@ -68,9 +68,9 @@ const sidebarConfig: SidebarConfigEntry[] = [
       {
         title: '账户管理',
         items: [
-          { label: '个人中心', path: '/account/account/profile' },
-          { label: '创建子账户', path: '/account/account/create' },
-          { label: '子账户列表', path: '/account/account/list' }
+          { label: '个人中心', path: '/account/profile' },
+          { label: '创建子账户', path: '/account/create' },
+          { label: '子账户列表', path: '/account/list' }
         ]
       }
     ]

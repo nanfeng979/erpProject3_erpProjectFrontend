@@ -6,7 +6,7 @@
 
 ## 1. 通用约定
 
-- **Base URL**: `http://api.erp.internal/v1` (示例)
+- **Base URL**: `http://127.0.0.1:8000/v1` (示例)
 - **Content-Type**: `application/json`
 - **认证方式**: 需在 Header 中携带 `Authorization: Bearer <Token>` (后续登录模块实现后完善)
 - **统一响应格式**:
@@ -22,6 +22,31 @@
 
 ## 2. 账户管理模块 (Account Module)
 
+### 2.0 账户登录
+- **接口**: `POST /account/login`
+- **描述**: 身份校验并获取 JWT Token。
+- **请求参数**:
+  ```json
+  {
+    "username": "admin",
+    "password": "your_password"
+  }
+  ```
+- **响应示例**:
+  ```json
+  {
+    "code": 200,
+    "data": {
+      "token": "eyJhbG..",
+      "user": {
+        "username": "admin",
+        "role": "admin",
+        "avatar": ""
+      }
+    }
+  }
+  ```
+
 ### 2.1 获取个人信息
 - **接口**: `GET /account/profile`
 - **描述**: 获取当前登录账户的详细信息。
@@ -33,15 +58,16 @@
       "id": 1001,
       "username": "admin_user",
       "role": "admin", // 'admin' | 'manager' | 'employee'
-      "createTime": "2026-01-01 12:00:00"
+      "createTime": "2026-01-01 12:00:00",
+      "storeName": "旗舰店"
     }
   }
   ```
 
-### 2.2 创建子账户
+### 2.2 创建子账户 (商业开户)
 - **接口**: `POST /account/children`
 - **描述**: 由高权限账户创建低权限账户。
-- **权限约束**:
+- **权限约束 (RBAC)**:
   - `admin` (管理员) 可创建 `manager` (店长) 和 `employee` (普通员工)。
   - `manager` (店长) 仅可创建 `employee` (普通员工)。
   - `employee` (普通员工) 无权访问此接口。
@@ -49,17 +75,19 @@
   ```json
   {
     "username": "user123",  // 2~30字符
-    "password": "hashed_password", 
+    "password": "complex_password", 
     "role": "manager"       // 'manager' | 'employee'
   }
   ```
-- **错误代码**:
-  - `403`: 权限不足（如店长尝试创建管理员）。
-  - `409`: 账户名已存在。
+- **异常响应**:
+  - `401`: Token 过期或无效。
+  - `403`: 越权操作（如店长尝试创建管理员）。
+  - `409`: 账户名冲突。
+  - `422`: 校验失败（密码强度不足等）。
 
 ### 2.3 获取子账户列表
 - **接口**: `GET /account/children`
-- **描述**: 获取当前账户有权查看的下属账户列表。
+- **描述**: 获取当前账户下属的账户列表（自动根据 Token 角色过滤）。
 - **响应示例**:
   ```json
   {
@@ -69,7 +97,8 @@
         "id": 1002,
         "username": "shop_manager_01",
         "role": "manager",
-        "createTime": "2026-01-10 10:00:00"
+        "createTime": "2026-01-10 10:00:00",
+        "status": "active"
       }
     ]
   }

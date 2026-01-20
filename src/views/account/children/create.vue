@@ -28,23 +28,23 @@
         label-width="100px"
         class="account-form"
         v-loading="loading"
-        element-loading-text="正在创建账户..."
-        element-loading-background="rgba(255, 255, 255, 0.7)"
+        element-loading-text="正在执行商业安全开户..."
+        element-loading-background="rgba(255, 255, 255, 0.8)"
       >
-        <el-form-item label="账户名" prop="username">
-          <el-input v-model="form.username" placeholder="请输入账户名称" />
+        <el-form-item label="账户名称" prop="username">
+          <el-input v-model="form.username" placeholder="建议使用：姓名+岗位 (如 张三-店助)" />
         </el-form-item>
         
         <el-form-item label="密码" prop="password">
-          <el-input v-model="form.password" type="password" show-password placeholder="请输入密码" />
+          <el-input v-model="form.password" type="password" show-password placeholder="请输入复杂密码" />
         </el-form-item>
         
         <el-form-item label="确认密码" prop="confirmPassword">
-          <el-input v-model="form.confirmPassword" type="password" show-password placeholder="请再次输入密码" />
+          <el-input v-model="form.confirmPassword" type="password" show-password placeholder="请再次确认密码" />
         </el-form-item>
 
-        <el-form-item label="权限等级" prop="role">
-          <el-select v-model="form.role" placeholder="请选择权限角色">
+        <el-form-item label="权限角色" prop="role">
+          <el-select v-model="form.role" placeholder="选择职能角色" class="full-width">
             <el-option 
               v-for="role in availableRoles" 
               :key="role.value" 
@@ -55,8 +55,8 @@
         </el-form-item>
 
         <el-form-item>
-          <el-button type="primary" @click="onSubmit(formRef)">立即创建</el-button>
-          <el-button @click="resetForm(formRef)">重置</el-button>
+          <el-button type="primary" :loading="loading" @click="onSubmit(formRef)">确认并创建账户</el-button>
+          <el-button @click="resetForm(formRef)">重置输入</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -90,11 +90,11 @@ const form = reactive<CreateFormModel>({
 })
 
 const canCreate = computed(() => {
-  return ['admin', 'manager'].includes(userStore.userInfo.role)
+  return userStore.userInfo && ['admin', 'manager'].includes(userStore.userInfo.role)
 })
 
 const availableRoles = computed<Array<{ label: string; value: UserRole }>>(() => {
-  const currentRole = userStore.userInfo.role
+  const currentRole = userStore.userInfo?.role
   if (currentRole === 'admin') {
     return [
       { label: '店长', value: 'manager' as UserRole },

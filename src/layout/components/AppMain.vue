@@ -1,9 +1,9 @@
 <template>
   <div class="app-main-wrapper">
-    <el-scrollbar class="app-scrollbar">
-      <div class="app-main">
+    <el-scrollbar class="app-scrollbar" wrap-class="app-scrollbar-wrap">
+      <div class="app-main-container">
         <router-view v-slot="{ Component, route }">
-          <transition name="fade-transform" mode="out-in">
+          <transition name="fade-slide" mode="out-in">
             <keep-alive :include="tagsViewStore.cachedViews">
               <component :is="Component" :key="route.fullPath" />
             </keep-alive>
@@ -17,38 +17,47 @@
 <script setup lang="ts">
 import { useTagsViewStore } from '@/store/tagsView'
 
+defineOptions({ name: 'AppMain' })
 const tagsViewStore = useTagsViewStore()
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .app-main-wrapper {
-  background: #f5f7fa;
-  padding: 12px;
-  box-sizing: border-box;
+  /* 84px = Navbar (50px) + TagsView (34px) */
   height: calc(100vh - 84px);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: #f0f2f5;
 }
 
 .app-scrollbar {
   height: 100%;
+  
+  :deep(.app-scrollbar-wrap) {
+    overflow-x: hidden;
+  }
 }
 
-.app-main {
-  min-height: 100%;
-  padding: 24px;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 12px 24px rgba(31, 45, 61, 0.08);
+.app-main-container {
+  padding: 20px;
+  min-height: calc(100vh - 84px);
   box-sizing: border-box;
 }
 
-.fade-transform-enter-active,
-.fade-transform-leave-active {
-  transition: all .16s ease-out;
+/* 专业的消隐滑动动画 */
+.fade-slide-leave-active,
+.fade-slide-enter-active {
+  transition: all 0.3s cubic-bezier(0.55, 0, 0.1, 1);
 }
 
-.fade-transform-enter-from,
-.fade-transform-leave-to {
+.fade-slide-enter-from {
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateX(-20px);
+}
+
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateX(20px);
 }
 </style>

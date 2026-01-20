@@ -1,7 +1,14 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useUserStore } from '@/store/user'
 import Layout from '@/layout/index.vue'
 
 const routes: Array<RouteRecordRaw> = [
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/login/index.vue'),
+    meta: { title: '商业登录' }
+  },
   {
     path: '/',
     component: Layout,
@@ -33,19 +40,19 @@ const routes: Array<RouteRecordRaw> = [
     meta: { title: '账户系统', icon: 'Coin' },
     children: [
       {
-        path: 'account/profile',
+        path: 'profile',
         name: 'AccountProfile',
         component: () => import('@/views/account/profile/index.vue'),
         meta: { title: '个人中心', roles: ['admin', 'manager', 'employee'] }
       },
       {
-        path: 'account/create',
+        path: 'create',
         name: 'AccountCreate',
         component: () => import('@/views/account/children/create.vue'),
         meta: { title: '创建子账户', roles: ['admin', 'manager'] }
       },
       {
-        path: 'account/list',
+        path: 'list',
         name: 'AccountList',
         component: () => import('@/views/account/children/list.vue'),
         meta: { title: '子账户列表', roles: ['admin', 'manager'] }
@@ -61,6 +68,25 @@ const routes: Array<RouteRecordRaw> = [
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+// 商业级路由守卫
+router.beforeEach((to, from, next) => {
+  const userStore = useUserStore()
+  const publicPages = ['/login']
+  const authRequired = !publicPages.includes(to.path)
+
+  // 未登录拦截
+  if (authRequired && !userStore.token) {
+    return next('/login')
+  }
+
+  // 已登录禁止回流登录页
+  if (to.path === '/login' && userStore.token) {
+    return next('/')
+  }
+
+  next()
 })
 
 export default router
