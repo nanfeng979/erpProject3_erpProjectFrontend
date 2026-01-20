@@ -7,7 +7,7 @@
     <div 
       class="sys-item" 
       :class="{ active: appStore.activeSystem === 'goods' }"
-      @click="handleSysClick('goods', '/goods/tea')"
+      @click="handleSysClick('goods')"
     >
       <el-icon><Goods /></el-icon>
       <span>商品</span>
@@ -15,7 +15,7 @@
     <div 
       class="sys-item" 
       :class="{ active: appStore.activeSystem === 'account' }"
-      @click="handleSysClick('account', '/account/account/profile')"
+      @click="handleSysClick('account')"
     >
       <el-icon><Money /></el-icon>
       <span>账户</span>
@@ -36,12 +36,8 @@ import { ArrowLeft, Goods, Money } from '@element-plus/icons-vue'
 const appStore = useAppStore()
 const router = useRouter()
 
-function handleSysClick(sys: SystemKey, path: string) {
+function handleSysClick(sys: SystemKey) {
   appStore.setActiveSystem(sys)
-  if (!appStore.showSubSidebar) {
-    appStore.toggleSubSidebar()
-  }
-  router.push(path)
 }
 
 function goHome() {
