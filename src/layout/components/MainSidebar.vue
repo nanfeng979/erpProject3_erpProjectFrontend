@@ -7,18 +7,18 @@
     <div 
       class="sys-item" 
       :class="{ active: appStore.activeSystem === 'goods' }"
-      @click="handleSysClick('goods')"
+      @click="handleSysClick('goods', '/goods/tea')"
     >
       <el-icon><Goods /></el-icon>
       <span>商品</span>
     </div>
     <div 
       class="sys-item" 
-      :class="{ active: appStore.activeSystem === 'cashier' }"
-      @click="handleSysClick('cashier')"
+      :class="{ active: appStore.activeSystem === 'account' }"
+      @click="handleSysClick('account', '/account/account/profile')"
     >
       <el-icon><Money /></el-icon>
-      <span>收银</span>
+      <span>账户</span>
     </div>
     <div class="toggle-sub" @click="toggleSub" :title="appStore.showSubSidebar ? '收起子侧栏' : '展开子侧栏'">
       <el-icon class="toggle-icon" :class="{ rotated: !appStore.showSubSidebar }">
@@ -29,20 +29,24 @@
 </template>
 
 <script setup lang="ts">
-import { useAppStore } from '@/store/app'
+import { useAppStore, type SystemKey } from '@/store/app'
 import { useRouter } from 'vue-router'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { ArrowLeft, Goods, Money } from '@element-plus/icons-vue'
 
 const appStore = useAppStore()
 const router = useRouter()
 
-function handleSysClick(sys: string) {
+function handleSysClick(sys: SystemKey, path: string) {
   appStore.setActiveSystem(sys)
+  if (!appStore.showSubSidebar) {
+    appStore.toggleSubSidebar()
+  }
+  router.push(path)
 }
 
 function goHome() {
-  appStore.setActiveSystem('dashboard')
-  router.push('/dashboard')
+  appStore.setActiveSystem('home')
+  router.push('/')
 }
 
 function toggleSub() {

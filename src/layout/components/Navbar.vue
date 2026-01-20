@@ -9,12 +9,12 @@
         <el-dropdown trigger="click">
           <div class="avatar-wrapper">
              <el-avatar :size="30" icon="UserFilled" />
-             <span class="username">Admin</span>
+             <span class="username">{{ userStore.userInfo.username }}</span>
              <el-icon><CaretBottom /></el-icon>
           </div>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item>个人中心</el-dropdown-item>
+              <el-dropdown-item @click="handleGoProfile">个人中心</el-dropdown-item>
               <el-dropdown-item divided>退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -25,6 +25,21 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
+import { useAppStore } from '@/store/app'
+import { useUserStore } from '@/store/user'
+
+const router = useRouter()
+const appStore = useAppStore()
+const userStore = useUserStore()
+
+function handleGoProfile() {
+  appStore.setActiveSystem('account')
+  if (!appStore.showSubSidebar) {
+    appStore.toggleSubSidebar()
+  }
+  router.push('/account/account/profile')
+}
 </script>
 
 <style lang="scss" scoped>

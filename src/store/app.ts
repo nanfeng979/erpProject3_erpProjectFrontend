@@ -1,12 +1,14 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
+export type SystemKey = 'home' | 'goods' | 'account'
+
 export const useAppStore = defineStore('app', () => {
-  const activeSystem = ref<string>('dashboard') // dashboard, goods, cashier
+  const activeSystem = ref<SystemKey>('home')
   const sidebarOpened = ref(true)
   const showSubSidebar = ref<boolean>(true)
 
-  function setActiveSystem(system: string) {
+  function setActiveSystem(system: SystemKey) {
     activeSystem.value = system
   }
 

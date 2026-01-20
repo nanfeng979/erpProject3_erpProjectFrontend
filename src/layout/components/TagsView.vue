@@ -9,7 +9,7 @@
         :class="isActive(tag) ? 'active' : ''"
       >
         {{ tag.title }}
-        <el-icon v-if="tag.path !== '/dashboard'" class="icon-close" @click.prevent.stop="closeSelectedTag(tag)">
+        <el-icon v-if="tag.path !== '/'" class="icon-close" @click.prevent.stop="closeSelectedTag(tag)">
             <Close />
         </el-icon>
       </router-link>

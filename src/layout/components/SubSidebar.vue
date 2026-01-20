@@ -1,7 +1,7 @@
 <template>
   <div class="sub-sidebar">
     <el-menu
-      v-if="appStore.activeSystem !== 'dashboard'"
+      v-if="appStore.activeSystem !== 'home'"
       :default-active="activeMenu"
       background-color="#1f2d3d"
       text-color="#bfcbd9"
@@ -9,7 +9,7 @@
       :router="true"
       class="el-menu-vertical"
     >
-      <template v-for="group in currentSidebarGroups" :key="group.title">
+      <template v-for="(group, groupIndex) in currentSidebarGroups" :key="group.title || `group-${groupIndex}`">
         <div class="menu-group-title" v-if="group.title">
           <span>{{ group.title }}</span>
         </div>
@@ -35,7 +35,22 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAppStore } from '@/store/app'
 
-const sidebarConfig = [
+interface SidebarItem {
+  label: string
+  path: string
+}
+
+interface SidebarGroup {
+  title: string
+  items: SidebarItem[]
+}
+
+interface SidebarConfigEntry {
+  system: string
+  groups: SidebarGroup[]
+}
+
+const sidebarConfig: SidebarConfigEntry[] = [
   {
     system: 'goods',
     groups: [
@@ -48,12 +63,14 @@ const sidebarConfig = [
     ]
   },
   {
-    system: 'cashier',
+    system: 'account',
     groups: [
       {
-        title: '',
+        title: '账户管理',
         items: [
-          { label: '前台收银', path: '/cashier/pos' }
+          { label: '个人中心', path: '/account/account/profile' },
+          { label: '创建子账户', path: '/account/account/create' },
+          { label: '子账户列表', path: '/account/account/list' }
         ]
       }
     ]
@@ -64,7 +81,7 @@ const route = useRoute()
 const appStore = useAppStore()
 
 const activeMenu = computed(() => route.path)
-const currentSidebarGroups = computed(() => {
+const currentSidebarGroups = computed<SidebarGroup[]>(() => {
   return sidebarConfig.find(cfg => cfg.system === appStore.activeSystem)?.groups || []
 })
 </script>

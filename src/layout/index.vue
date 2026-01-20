@@ -36,10 +36,10 @@ watchEffect(() => {
   const path = route.path
   if (path.startsWith('/goods')) {
     appStore.setActiveSystem('goods')
-  } else if (path.startsWith('/cashier')) {
-    appStore.setActiveSystem('cashier')
-  } else if (path.startsWith('/dashboard') || path ==='/') {
-    appStore.setActiveSystem('dashboard')
+  } else if (path.startsWith('/account')) {
+    appStore.setActiveSystem('account')
+  } else {
+    appStore.setActiveSystem('home')
   }
 })
 </script>

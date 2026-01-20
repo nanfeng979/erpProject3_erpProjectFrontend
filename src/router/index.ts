@@ -5,17 +5,15 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     component: Layout,
-    redirect: '/dashboard',
     children: [
       {
-        path: 'dashboard',
-        name: 'Dashboard',
-        component: () => import('@/views/dashboard/index.vue'),
+        path: '',
+        name: 'Home',
+        component: () => import('@/layout/pages/HomeLanding.vue'),
         meta: { title: '首页', icon: 'HomeFilled', affix: true }
       }
     ]
   },
-  // Placeholder for Goods System
   {
     path: '/goods',
     component: Layout,
@@ -23,11 +21,40 @@ const routes: Array<RouteRecordRaw> = [
     children: [
       {
         path: 'tea',
-        name: 'Tea',
+        name: 'GoodsTea',
         component: () => import('@/views/goods/tea/index.vue'),
         meta: { title: '商品茶' }
       }
     ]
+  },
+  {
+    path: '/account',
+    component: Layout,
+    meta: { title: '账户系统', icon: 'Coin' },
+    children: [
+      {
+        path: 'account/profile',
+        name: 'AccountProfile',
+        component: () => import('@/views/account/profile/index.vue'),
+        meta: { title: '个人中心', roles: ['admin', 'manager', 'employee'] }
+      },
+      {
+        path: 'account/create',
+        name: 'AccountCreate',
+        component: () => import('@/views/account/children/create.vue'),
+        meta: { title: '创建子账户', roles: ['admin', 'manager'] }
+      },
+      {
+        path: 'account/list',
+        name: 'AccountList',
+        component: () => import('@/views/account/children/list.vue'),
+        meta: { title: '子账户列表', roles: ['admin', 'manager'] }
+      }
+    ]
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/'
   }
 ]
 
