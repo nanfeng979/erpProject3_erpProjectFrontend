@@ -55,9 +55,11 @@ const sidebarConfig: SidebarConfigEntry[] = [
     system: 'goods',
     groups: [
       {
-        title: '商品',
+        title: '商品管理',
         items: [
-          { label: '茶', path: '/goods/tea' }
+          { label: '商品列表', path: '/goods/list' },
+          { label: '新增商品', path: '/goods/create' },
+          { label: '商品类别', path: '/goods/category' }
         ]
       }
     ]

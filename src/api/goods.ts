@@ -22,3 +22,33 @@ export function createTea(data: Omit<TeaItem, 'id'>) {
     data
   })
 }
+
+export function getCategoryTree() {
+  return request<any, { data: any[] }>({
+    url: '/goods/category/tree',
+    method: 'get'
+  })
+}
+
+export function addCategory(data: { name: string; parentId?: number }) {
+  return request<any, { data: any }>({
+    url: '/goods/category',
+    method: 'post',
+    data
+  })
+}
+
+export function updateCategory(id: number, data: { name: string; parentId?: number }) {
+  return request<any, { data: any }>({
+    url: `/goods/category/${id}`,
+    method: 'put',
+    data
+  })
+}
+
+export function deleteCategory(id: number) {
+  return request<any, { message: string }>({
+    url: `/goods/category/${id}`,
+    method: 'delete'
+  })
+}

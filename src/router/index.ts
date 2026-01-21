@@ -27,10 +27,22 @@ const routes: Array<RouteRecordRaw> = [
     meta: { title: '商品系统', icon: 'Goods' },
     children: [
       {
-        path: 'tea',
-        name: 'GoodsTea',
-        component: () => import('@/views/goods/tea/index.vue'),
-        meta: { title: '商品茶' }
+        path: 'list',
+        name: 'GoodsList',
+        component: () => import('@/views/goods/list.vue'),
+        meta: { title: '商品列表' }
+      },
+      {
+        path: 'create',
+        name: 'GoodsCreate',
+        component: () => import('@/views/goods/create.vue'),
+        meta: { title: '新增商品' }
+      },
+      {
+        path: 'category',
+        name: 'GoodsCategory',
+        component: () => import('@/views/goods/category.vue'),
+        meta: { title: '商品类别' }
       }
     ]
   },
