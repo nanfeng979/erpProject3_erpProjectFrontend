@@ -20,6 +20,14 @@
       <el-icon><UserFilled /></el-icon>
       <span>账户</span>
     </div>
+    <div 
+      class="sys-item" 
+      :class="{ active: appStore.activeSystem === 'customer' }"
+      @click="handleSysClick('customer')"
+    >
+      <el-icon><Avatar /></el-icon>
+      <span>客户</span>
+    </div>
     <div class="toggle-sub" @click="toggleSub" :title="appStore.showSubSidebar ? '收起子侧栏' : '展开子侧栏'">
       <el-icon class="toggle-icon" :class="{ rotated: !appStore.showSubSidebar }">
         <ArrowLeft />
@@ -31,7 +39,7 @@
 <script setup lang="ts">
 import { useAppStore, type SystemKey } from '@/store/app'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, Goods, UserFilled } from '@element-plus/icons-vue'
+import { ArrowLeft, Goods, UserFilled, Avatar } from '@element-plus/icons-vue'
 
 const appStore = useAppStore()
 const router = useRouter()

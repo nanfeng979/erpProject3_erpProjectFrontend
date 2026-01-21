@@ -72,6 +72,31 @@ const routes: Array<RouteRecordRaw> = [
     ]
   },
   {
+    path: '/customer',
+    component: Layout,
+    meta: { title: '客户系统', icon: 'Avatar' },
+    children: [
+      {
+        path: 'list',
+        name: 'CustomerList',
+        component: () => import('@/views/customer/list.vue'),
+        meta: { title: '客户列表' }
+      },
+      {
+        path: 'create',
+        name: 'CustomerCreate',
+        component: () => import('@/views/customer/create.vue'),
+        meta: { title: '新增客户' }
+      },
+      {
+        path: 'edit/:id',
+        name: 'CustomerEdit',
+        component: () => import('@/views/customer/create.vue'), // 复用create.vue
+        meta: { title: '编辑客户', noTag: true }
+      }
+    ]
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/'
   }

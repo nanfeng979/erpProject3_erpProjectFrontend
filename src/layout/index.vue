@@ -38,6 +38,8 @@ watchEffect(() => {
     appStore.setActiveSystem('goods')
   } else if (path.startsWith('/account')) {
     appStore.setActiveSystem('account')
+  } else if (path.startsWith('/customer')) {
+    appStore.setActiveSystem('customer')
   } else {
     appStore.setActiveSystem('home')
   }

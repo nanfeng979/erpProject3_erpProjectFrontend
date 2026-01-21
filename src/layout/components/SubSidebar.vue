@@ -76,6 +76,18 @@ const sidebarConfig: SidebarConfigEntry[] = [
         ]
       }
     ]
+  },
+  {
+    system: 'customer',
+    groups: [
+      {
+        title: '客户管理',
+        items: [
+          { label: '客户列表', path: '/customer/list' },
+          { label: '新增客户', path: '/customer/create' }
+        ]
+      }
+    ]
   }
 ]
 
