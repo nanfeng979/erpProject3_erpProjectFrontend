@@ -56,3 +56,20 @@ export function createChildAccount(data: CreateAccountRequest) {
     data
   })
 }
+
+export interface LoginLogVO {
+  id: number
+  loginTime: string
+  ip: string
+  userAgent: string
+}
+
+/**
+ * Get login logs for current user
+ */
+export function getLoginLogs() {
+  return request<any, { data: LoginLogVO[] }>({
+    url: '/account/login-logs',
+    method: 'get'
+  })
+}

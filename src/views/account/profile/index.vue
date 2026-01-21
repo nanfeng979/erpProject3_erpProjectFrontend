@@ -43,21 +43,7 @@
           </el-form>
         </el-card>
 
-        <el-card shadow="hover" class="mt-20">
-          <template #header>
-            <div class="card-header">
-              <span>操作日志 (最近5条)</span>
-            </div>
-          </template>
-          <el-timeline>
-            <el-timeline-item timestamp="2026-01-20" placement="top">
-              <p>登录系统 - 成功</p>
-            </el-timeline-item>
-            <el-timeline-item timestamp="2026-01-19" placement="top">
-              <p>修改商品价格 - 西湖龙井</p>
-            </el-timeline-item>
-          </el-timeline>
-        </el-card>
+        <LoginLog class="mt-20" />
       </el-col>
     </el-row>
   </div>
@@ -66,6 +52,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useUserStore } from '@/store/user'
+import LoginLog from './components/LoginLog.vue'
 
 defineOptions({ name: 'AccountProfile' })
 
