@@ -72,8 +72,14 @@ const loginFormRef = ref()
 const loading = ref(false)
 const rememberMe = ref(false)
 
+// 记住账号逻辑：页面加载时尝试读取localStorage
+const savedUsername = localStorage.getItem('erp-remember-username')
+if (savedUsername) {
+  rememberMe.value = true
+}
+
 const loginForm = reactive({
-  username: '',
+  username: savedUsername || '',
   password: ''
 })
 
@@ -88,6 +94,12 @@ const handleLogin = async () => {
       loading.value = true
       try {
         await userStore.login(loginForm.username, loginForm.password)
+        // 记住账号逻辑
+        if (rememberMe.value) {
+          localStorage.setItem('erp-remember-username', loginForm.username)
+        } else {
+          localStorage.removeItem('erp-remember-username')
+        }
         ElMessage.success('欢迎回来')
         router.push('/')
       } catch (error: any) {
