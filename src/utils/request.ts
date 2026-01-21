@@ -33,11 +33,6 @@ service.interceptors.response.use(
     }
   },
   error => {
-    // 处理 401 等常见错误
-    if (error.response && error.response.status === 401) {
-      const userStore = useUserStore()
-      userStore.logout()
-    }
     return Promise.reject(error)
   }
 )
