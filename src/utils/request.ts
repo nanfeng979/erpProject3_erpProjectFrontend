@@ -1,5 +1,8 @@
 import axios from 'axios'
 import { useUserStore } from '@/store/user'
+import { warn } from 'vue'
+import { ElMessage } from 'element-plus'
+import { useRouter } from 'vue-router'
 
 const service = axios.create({
   baseURL: 'http://127.0.0.1:8000/v1',
@@ -28,11 +31,24 @@ service.interceptors.response.use(
     // 兼容 200 或 20000 成功码
     if (res.code !== 200 && res.code !== 20000) {
       return Promise.reject(new Error(res.message || '系统异常'))
+    } else if (res.code == 401) {
+      const userStore = useUserStore()
+      userStore.logout()
+      const router = useRouter()
+      router.push('/login')
+      return Promise.reject(new Error('请重新登录'))
     } else {
       return res
     }
   },
   error => {
+    // 处理 401 等常见错误
+    if (error.status === 401) {
+      ElMessage.error('登录已过期，请重新登录')
+      const userStore = useUserStore()
+      userStore.logout()
+
+    }
     return Promise.reject(error)
   }
 )
