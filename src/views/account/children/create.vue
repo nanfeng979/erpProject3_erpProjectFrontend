@@ -158,9 +158,6 @@ const resetForm = (formEl: FormInstance | undefined) => {
 </script>
 
 <style scoped>
-.app-container {
-  padding: 20px;
-}
 .account-form {
   max-width: 500px;
   margin-top: 20px;

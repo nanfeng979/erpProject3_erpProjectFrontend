@@ -95,10 +95,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.app-container {
-  padding: 20px;
-}
-
 .card-header {
   display: flex;
   justify-content: space-between;

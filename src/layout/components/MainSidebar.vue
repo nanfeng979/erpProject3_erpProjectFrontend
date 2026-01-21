@@ -17,7 +17,7 @@
       :class="{ active: appStore.activeSystem === 'account' }"
       @click="handleSysClick('account')"
     >
-      <el-icon><Money /></el-icon>
+      <el-icon><UserFilled /></el-icon>
       <span>账户</span>
     </div>
     <div class="toggle-sub" @click="toggleSub" :title="appStore.showSubSidebar ? '收起子侧栏' : '展开子侧栏'">
@@ -31,7 +31,7 @@
 <script setup lang="ts">
 import { useAppStore, type SystemKey } from '@/store/app'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, Goods, Money } from '@element-plus/icons-vue'
+import { ArrowLeft, Goods, UserFilled } from '@element-plus/icons-vue'
 
 const appStore = useAppStore()
 const router = useRouter()
