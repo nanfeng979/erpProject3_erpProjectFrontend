@@ -1,26 +1,39 @@
+
 <template>
   <div class="tags-view-container">
     <div class="tags-wrapper">
       <router-link
-        v-for="tag in visitedViews"
+        v-for="(tag, idx) in visitedViews"
         :key="tag.path"
         :to="{ path: tag.path, query: tag.query }"
         class="tags-view-item"
         :class="isActive(tag) ? 'active' : ''"
+        @contextmenu.prevent="openContextMenu($event, tag, idx)"
       >
         {{ tag.title }}
         <el-icon v-if="tag.path !== '/'" class="icon-close" @click.prevent.stop="closeSelectedTag(tag)">
-            <Close />
+          <Close />
         </el-icon>
       </router-link>
+      <TagsViewContextMenu
+        :visible="contextMenu.visible"
+        :x="contextMenu.x"
+        :y="contextMenu.y"
+        :tag="contextMenu.tag"
+        @close-others="handleCloseOthers"
+        @close-right="handleCloseRight"
+        @close="closeContextMenu"
+      />
     </div>
   </div>
 </template>
 
+
 <script setup lang="ts">
-import { computed, watch, onMounted } from 'vue'
+import { computed, watch, onMounted, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTagsViewStore, type TagView } from '@/store/tagsView'
+import TagsViewContextMenu from '@/components/TagsViewContextMenu.vue'
 
 const tagsViewStore = useTagsViewStore()
 const route = useRoute()
@@ -46,7 +59,8 @@ function closeSelectedTag(view: TagView) {
 }
 
 function toLastView(visitedViews: TagView[]) {
-  const latestView = visitedViews.slice(-1)[0]
+  // 首页始终在最左边
+  const latestView = visitedViews.length > 1 ? visitedViews[visitedViews.length - 1] : visitedViews[0]
   if (latestView) {
     router.push(latestView.path!)
   } else {
@@ -54,14 +68,49 @@ function toLastView(visitedViews: TagView[]) {
   }
 }
 
+// 右键菜单相关
+const contextMenu = reactive({
+  visible: false,
+  x: 0,
+  y: 0,
+  tag: null as TagView | null,
+  idx: -1
+})
+
+function openContextMenu(e: MouseEvent, tag: TagView, idx: number) {
+  contextMenu.visible = true
+  contextMenu.x = e.clientX
+  contextMenu.y = e.clientY
+  contextMenu.tag = tag
+  contextMenu.idx = idx
+}
+function closeContextMenu() {
+  contextMenu.visible = false
+}
+
+function handleCloseOthers(tag: TagView) {
+  // 首页始终保留
+  tagsViewStore.visitedViews = tagsViewStore.visitedViews.filter(v => v.path === '/' || v.path === tag.path)
+  if (tag.path) router.push(tag.path)
+}
+function handleCloseRight(tag: TagView) {
+  const idx = tagsViewStore.visitedViews.findIndex(v => v.path === tag.path)
+  if (idx !== -1) {
+    // 首页始终保留
+    tagsViewStore.visitedViews = tagsViewStore.visitedViews.filter((v, i) => v.path === '/' || i <= idx)
+    if (tag.path) router.push(tag.path)
+  }
+}
+
 watch(route, () => {
   addTags()
-}, { deep: true }) // Added deep true to watch query changes if needed
+}, { deep: true })
 
 onMounted(() => {
   addTags()
 })
 </script>
+
 
 <style lang="scss" scoped>
 @use "@/styles/variables.scss" as *;
@@ -80,6 +129,7 @@ onMounted(() => {
       align-items: center;
       gap: 4px;
       overflow-x: auto;
+      position: relative;
   }
 
   .tags-view-item {
