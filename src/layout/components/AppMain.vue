@@ -1,5 +1,5 @@
 <template>
-  <div class="app-main-wrapper">
+  <div class="app-main-wrapper" @click="handleAppClick">
     <el-scrollbar class="app-scrollbar" wrap-class="app-scrollbar-wrap">
       <div class="app-main-container">
         <router-view v-slot="{ Component, route }">
@@ -16,9 +16,15 @@
 
 <script setup lang="ts">
 import { useTagsViewStore } from '@/store/tagsView'
+import { useRoute } from 'vue-router'
 
 defineOptions({ name: 'AppMain' })
 const tagsViewStore = useTagsViewStore()
+const route = useRoute()
+
+function handleAppClick() {
+  tagsViewStore.updateToVisitedView(route)
+}
 </script>
 
 <style lang="scss" scoped>

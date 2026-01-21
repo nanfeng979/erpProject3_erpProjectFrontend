@@ -18,6 +18,7 @@
           :key="item.path"
           :index="item.path"
           :class="group.title ? 'menu-item-indent' : ''"
+          @dblclick="handleMenuItemDblClick(item)"
         >
           <span>{{ item.label }}</span>
         </el-menu-item>
@@ -32,8 +33,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAppStore } from '@/store/app'
+import { useTagsViewStore } from '@/store/tagsView'
 
 interface SidebarItem {
   label: string
@@ -92,12 +94,23 @@ const sidebarConfig: SidebarConfigEntry[] = [
 ]
 
 const route = useRoute()
+const router = useRouter()
 const appStore = useAppStore()
+const tagsViewStore = useTagsViewStore()
 
 const activeMenu = computed(() => route.path)
 const currentSidebarGroups = computed<SidebarGroup[]>(() => {
   return sidebarConfig.find(cfg => cfg.system === appStore.activeSystem)?.groups || []
 })
+
+function handleMenuItemDblClick(item: SidebarItem) {
+  // 1. 跳转到该路由
+  if (route.path !== item.path) {
+    router.push(item.path)
+  }
+  // 2. 设为正式标签
+  tagsViewStore.updateToVisitedView({ path: item.path })
+}
 </script>
 
 <style lang="scss" scoped>

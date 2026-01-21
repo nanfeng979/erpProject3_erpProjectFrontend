@@ -7,7 +7,7 @@
         :key="tag.path"
         :to="{ path: tag.path, query: tag.query }"
         class="tags-view-item"
-        :class="isActive(tag) ? 'active' : ''"
+        :class="{ 'active': isActive(tag), 'is-preview': tag.isPreview }"
         @contextmenu.prevent="openContextMenu($event, tag, idx)"
       >
         {{ tag.title }}
@@ -156,6 +156,10 @@ onMounted(() => {
       background-color: #42b983;
       color: #fff;
       border-color: #42b983;
+    }
+
+    &.is-preview {
+      font-style: italic;
     }
   }
   
