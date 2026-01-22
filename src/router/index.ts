@@ -110,6 +110,25 @@ const routes: Array<RouteRecordRaw> = [
     ]
   },
   {
+    path: '/order',
+    component: Layout,
+    meta: { title: '订单系统', icon: 'Tickets' },
+    children: [
+      {
+        path: 'list',
+        name: 'OrderList',
+        component: () => import('@/views/order/list.vue'),
+        meta: { title: '订单列表', isTrash: false }
+      },
+      {
+        path: 'trash',
+        name: 'OrderTrash',
+        component: () => import('@/views/order/list.vue'),
+        meta: { title: '废弃订单', isTrash: true }
+      }
+    ]
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/'
   }

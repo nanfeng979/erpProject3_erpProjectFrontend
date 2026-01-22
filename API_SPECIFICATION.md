@@ -352,11 +352,68 @@
   }
   ```
 
+### 5.2 获取订单列表
+- **接口**: `GET /order/list`
+- **参数**:
+  - `status`: 'completed' | 'void' (必填，区分正常与废弃)
+  - `orderId`: (可选) 订单号模糊搜索
+  - `customerName`: (可选) 客户名搜索
+  - `pageNum`: 1
+  - `pageSize`: 20
+- **响应示例**:
+  ```json
+  {
+    "code": 200,
+    "data": {
+      "total": 50,
+      "list": [
+        {
+          "orderId": "ORD202601220001",
+          "totalAmount": 299.00,
+          "payMethod": "wechat",
+          "status": "completed",
+          "customerName": "张三",
+          "createTime": "2026-01-22 14:30:00",
+          "creator": "admin",
+          "remark": "..."
+        }
+      ]
+    }
+  }
+  ```
+
+### 5.3 获取订单详情
+- **接口**: `GET /order/{orderId}`
+- **描述**: 获取订单基础信息及商品明细。
+- **响应示例**:
+  ```json
+  {
+    "code": 200,
+    "data": {
+      "orderId": "ORD202601220001",
+      "items": [
+        { "name": "西湖龙井", "price": 299, "quantity": 1 }
+      ],
+      "totalAmount": 299,
+      "status": "completed",
+      "creator": "admin",
+      "createTime": "..."
+    }
+  }
+  ```
+
+### 5.4 废弃订单
+- **接口**: `POST /order/{orderId}/void`
+- **权限**: 仅 `admin` 或订单原 `creator` 可操作。
+- **描述**: 将订单状态置为 `void`，同时**必须回滚（增加）对应商品的库存**。
+- **响应**: `{"code": 200, "message": "订单已废弃"}`
+
 ---
 
 ## 6. 后端开发注意事项
 
-1. **安全性**: 接口需进行严格的角色权限逻辑判断，不仅仅依靠前端屏蔽菜单。
+1. **库存回滚**: 废弃订单时，务必自动将原订单内的商品数量加回库存。
+2. **安全性**: 接口需进行严格的角色权限逻辑判断，不仅仅依靠前端屏蔽菜单。
 2. **客户权限细则**: 客户的 `creator` 必须在创建时由后端根据 Token 记录。编辑/删除客户时，需校验：
    - 当前用户是 `creator`。
    - 或当前用户是 `admin`。

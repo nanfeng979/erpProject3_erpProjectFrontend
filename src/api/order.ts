@@ -22,3 +22,25 @@ export function createOrder(data: CreateOrderData) {
     data
   })
 }
+
+export function getOrderList(params?: any) {
+  return request({
+    url: '/order/list',
+    method: 'get',
+    params
+  })
+}
+
+export function getOrderDetail(id: number | string) {
+  return request({
+    url: `/order/${id}`,
+    method: 'get'
+  })
+}
+
+export function voidOrder(id: number | string) {
+  return request({
+    url: `/order/${id}/void`,
+    method: 'post'
+  })
+}

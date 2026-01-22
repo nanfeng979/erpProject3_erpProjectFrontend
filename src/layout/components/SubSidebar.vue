@@ -101,6 +101,18 @@ const sidebarConfig: SidebarConfigEntry[] = [
         ]
       }
     ]
+  },
+  {
+    system: 'order',
+    groups: [
+      {
+        title: '订单管理',
+        items: [
+          { label: '正常订单', path: '/order/list' },
+          { label: '废弃订单', path: '/order/trash' }
+        ]
+      }
+    ]
   }
 ]
 

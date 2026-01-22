@@ -42,6 +42,8 @@ watchEffect(() => {
     appStore.setActiveSystem('customer')
   } else if (path.startsWith('/cashier')) {
     appStore.setActiveSystem('cashier')
+  } else if (path.startsWith('/order')) {
+    appStore.setActiveSystem('order')
   } else {
     appStore.setActiveSystem('home')
   }
