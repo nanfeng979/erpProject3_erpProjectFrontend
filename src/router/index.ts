@@ -97,6 +97,19 @@ const routes: Array<RouteRecordRaw> = [
     ]
   },
   {
+    path: '/cashier',
+    component: Layout,
+    meta: { title: '收银系统', icon: 'Monitor' },
+    children: [
+      {
+        path: 'index',
+        name: 'CashierIndex',
+        component: () => import('@/views/cashier/index.vue'),
+        meta: { title: '收银台' }
+      }
+    ]
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/'
   }

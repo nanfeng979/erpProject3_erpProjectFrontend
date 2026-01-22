@@ -40,6 +40,8 @@ watchEffect(() => {
     appStore.setActiveSystem('account')
   } else if (path.startsWith('/customer')) {
     appStore.setActiveSystem('customer')
+  } else if (path.startsWith('/cashier')) {
+    appStore.setActiveSystem('cashier')
   } else {
     appStore.setActiveSystem('home')
   }

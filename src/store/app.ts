@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
-export type SystemKey = 'home' | 'goods' | 'account' | 'customer'
+export type SystemKey = 'home' | 'goods' | 'account' | 'customer' | 'cashier'
 
 export const useAppStore = defineStore('app', () => {
   const activeSystem = ref<SystemKey>('home')

@@ -90,6 +90,17 @@ const sidebarConfig: SidebarConfigEntry[] = [
         ]
       }
     ]
+  },
+  {
+    system: 'cashier',
+    groups: [
+      {
+        title: '收银台',
+        items: [
+          { label: '开始收银', path: '/cashier/index' }
+        ]
+      }
+    ]
   }
 ]
 
