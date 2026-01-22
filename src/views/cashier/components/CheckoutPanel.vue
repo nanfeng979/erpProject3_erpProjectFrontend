@@ -1,14 +1,25 @@
 <template>
-  <div class="right-panel">
+  <div class="right-panel" :class="{ 'is-maximized': isMaximized }">
     <div class="panel-header">
       <span>收银台</span>
-      <el-switch
-        v-model="isScanEnabled"
-        inline-prompt
-        active-text="扫码中"
-        inactive-text="常态"
-        style="--el-switch-on-color: #13ce66"
-      />
+      <div class="header-actions">
+        <el-switch
+          v-model="isScanEnabled"
+          inline-prompt
+          active-text="扫码中"
+          inactive-text="常态"
+          style="--el-switch-on-color: #13ce66; margin-right: 12px"
+        />
+        <el-tooltip :content="isMaximized ? '退出专注模式' : '专注扫码模式'" placement="bottom">
+          <el-button 
+            type="primary" 
+            circle 
+            :icon="isMaximized ? Close : FullScreen" 
+            size="small"
+            @click="isMaximized = !isMaximized"
+          />
+        </el-tooltip>
+      </div>
     </div>
     
     <!-- 购物车列表 -->
@@ -89,7 +100,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
-import { Close } from '@element-plus/icons-vue'
+import { Close, FullScreen } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getCustomerList, type CustomerItem } from '@/api/customer'
 import { createOrder, type CreateOrderData } from '@/api/order'
@@ -108,6 +119,9 @@ const emit = defineEmits<{
   (e: 'checkout-success'): void
   (e: 'add-to-cart', item: GoodsItem): void
 }>()
+
+// FullScreen Mode
+const isMaximized = ref(false)
 
 // Scan Mode
 const isScanEnabled = ref(true)
@@ -138,6 +152,12 @@ onUnmounted(() => {
 })
 
 async function handleKeyDown(e: KeyboardEvent) {
+  // ESC 退出全屏
+  if (e.key === 'Escape' && isMaximized.value) {
+    isMaximized.value = false
+    return
+  }
+
   if (!isScanEnabled.value) return
 
   // 排除正在输入的情况
@@ -254,6 +274,51 @@ async function handleCheckout() {
   border-radius: 4px;
   display: flex;
   flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.is-maximized {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    z-index: 3000;
+    border-radius: 0;
+    display: grid;
+      grid-template-columns: 1fr 400px;
+      grid-template-rows: auto 1fr auto;
+    background: #f5f7fa;
+
+      .panel-header {
+        grid-column: 2;
+        grid-row: 1;
+        border-left: 1px solid #ebeef5;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #fafafa;
+      }
+
+    .cart-list {
+      grid-column: 1;
+        grid-row: 1 / 4;
+      border-bottom: none;
+      background: #fff;
+    }
+
+    .checkout-form {
+      grid-column: 2;
+        grid-row: 3;
+      border-left: 1px solid #ebeef5;
+        position: sticky;
+        bottom: 0;
+        background: #fff;
+        box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+        z-index: 1;
+        padding-bottom: 10px;
+    }
+  }
 
   .cart-list {
     flex: 1;
@@ -299,5 +364,10 @@ async function handleCheckout() {
   display: flex;
   justify-content: space-between;
   align-items: center;
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+  }
 }
 </style>
