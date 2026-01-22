@@ -42,8 +42,13 @@ const fetchLogs = async () => {
   try {
     const res = await getLoginLogs()
     logs.value = res.data
-  } catch (error) {
-    ElMessage.error('获取登录日志失败')
+    ElMessage.success('刷新成功')
+  } catch (error: any) {
+    let msg = '获取登录日志失败'
+    if (error && error.message) {
+      msg += `：${error.message}`
+    }
+    ElMessage.error(msg)
   } finally {
     loading.value = false
   }
