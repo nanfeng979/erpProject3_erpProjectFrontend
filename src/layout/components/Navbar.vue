@@ -5,6 +5,11 @@
     </div>
 
     <div class="right-panel">
+      <el-button class="fullscreen-btn" type="text" @click="toggleFullscreen">
+        <el-icon v-if="!isFullscreen"><FullScreen /></el-icon>
+        <el-icon v-else><Close /></el-icon>
+        <span class="fullscreen-label">{{ isFullscreen ? '退出全屏模式' : '全屏模式' }}</span>
+      </el-button>
       <div class="user-container">
         <el-dropdown trigger="click">
           <div class="avatar-wrapper">
@@ -25,10 +30,74 @@
 </template>
 
 <script setup lang="ts">
+
 import { useRouter } from 'vue-router'
-import { CaretBottom } from '@element-plus/icons-vue'
+import { CaretBottom, FullScreen, Close } from '@element-plus/icons-vue'
 import { useAppStore } from '@/store/app'
 import { useUserStore } from '@/store/user'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+
+const isFullscreen = ref(false)
+
+function checkFullscreen() {
+  isFullscreen.value = !!(
+    document.fullscreenElement ||
+    // @ts-ignore
+    document.webkitFullscreenElement ||
+    // @ts-ignore
+    document.mozFullScreenElement ||
+    // @ts-ignore
+    document.msFullscreenElement
+  )
+}
+
+function requestFullscreen() {
+  const el = document.documentElement
+  if (el.requestFullscreen) {
+    el.requestFullscreen()
+  } else if ((el as any).webkitRequestFullscreen) {
+    (el as any).webkitRequestFullscreen()
+  } else if ((el as any).mozRequestFullScreen) {
+    (el as any).mozRequestFullScreen()
+  } else if ((el as any).msRequestFullscreen) {
+    (el as any).msRequestFullscreen()
+  }
+}
+
+function exitFullscreen() {
+  if (document.exitFullscreen) {
+    document.exitFullscreen()
+  } else if ((document as any).webkitExitFullscreen) {
+    (document as any).webkitExitFullscreen()
+  } else if ((document as any).mozCancelFullScreen) {
+    (document as any).mozCancelFullScreen()
+  } else if ((document as any).msExitFullscreen) {
+    (document as any).msExitFullscreen()
+  }
+}
+
+function toggleFullscreen() {
+  if (isFullscreen.value) {
+    exitFullscreen()
+  } else {
+    requestFullscreen()
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('fullscreenchange', checkFullscreen)
+  document.addEventListener('webkitfullscreenchange', checkFullscreen)
+  document.addEventListener('mozfullscreenchange', checkFullscreen)
+  document.addEventListener('MSFullscreenChange', checkFullscreen)
+  checkFullscreen()
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', checkFullscreen)
+  document.removeEventListener('webkitfullscreenchange', checkFullscreen)
+  document.removeEventListener('mozfullscreenchange', checkFullscreen)
+  document.removeEventListener('MSFullscreenChange', checkFullscreen)
+})
 
 const router = useRouter()
 const appStore = useAppStore()
@@ -70,7 +139,23 @@ function handleLogout() {
   .right-panel {
     display: flex;
     align-items: center;
-    
+    gap: 16px;
+    .fullscreen-btn {
+      margin-right: 8px;
+      font-size: 20px;
+      color: #606266;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      &:hover {
+        color: #409EFF;
+      }
+      .fullscreen-label {
+        font-size: 14px;
+        margin-left: 2px;
+        user-select: none;
+      }
+    }
     .avatar-wrapper {
         display: flex;
         align-items: center;
