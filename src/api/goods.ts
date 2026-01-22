@@ -21,8 +21,16 @@ export interface GoodsItem {
   [key: string]: any
 }
 
+export interface ApiResponse<T = any> {
+  code: number
+  data: T
+  message?: string
+  total?: number
+  [key: string]: any
+}
+
 export function getTeaList(params?: any) {
-  return request({
+  return request<any, ApiResponse<TeaItem[]>>({
    url: '/goods/tea',
     method: 'get',
     params
@@ -30,7 +38,7 @@ export function getTeaList(params?: any) {
 }
 
 export function getGoodsList(params?: any) {
-  return request<any, { data: GoodsItem[]; total: number }>({
+  return request<any, ApiResponse<GoodsItem[]>>({
     url: '/goods',
     method: 'get',
     params
@@ -38,14 +46,14 @@ export function getGoodsList(params?: any) {
 }
 
 export function getGoodsDetail(id: number | string) {
-  return request<any, { data: GoodsItem }>({
+  return request<any, ApiResponse<GoodsItem>>({
     url: `/goods/${id}`,
     method: 'get'
   })
 }
 
 export function createGoods(data: GoodsItem) {
-  return request({
+  return request<any, ApiResponse>({
     url: '/goods',
     method: 'post',
     data
@@ -53,7 +61,7 @@ export function createGoods(data: GoodsItem) {
 }
 
 export function updateGoods(id: number, data: GoodsItem) {
-  return request({
+  return request<any, ApiResponse>({
     url: `/goods/${id}`,
     method: 'put',
     data
@@ -61,14 +69,14 @@ export function updateGoods(id: number, data: GoodsItem) {
 }
 
 export function deleteGoods(id: number) {
-  return request({
+  return request<any, ApiResponse>({
     url: `/goods/${id}`,
     method: 'delete'
   })
 }
 
 export function createTea(data: Omit<TeaItem, 'id'>) {
-  return request({
+  return request<any, ApiResponse>({
     url: '/goods/tea',
     method: 'post',
     data
@@ -76,14 +84,14 @@ export function createTea(data: Omit<TeaItem, 'id'>) {
 }
 
 export function getCategoryTree() {
-  return request<any, { data: any[] }>({
+  return request<any, ApiResponse<any[]>>({
     url: '/goods/category/tree',
     method: 'get'
   })
 }
 
 export function addCategory(data: { name: string; parentId?: number }) {
-  return request<any, { data: any }>({
+  return request<any, ApiResponse>({
     url: '/goods/category',
     method: 'post',
     data
@@ -91,7 +99,7 @@ export function addCategory(data: { name: string; parentId?: number }) {
 }
 
 export function updateCategory(id: number, data: { name: string; parentId?: number }) {
-  return request<any, { data: any }>({
+  return request<any, ApiResponse>({
     url: `/goods/category/${id}`,
     method: 'put',
     data
@@ -99,8 +107,19 @@ export function updateCategory(id: number, data: { name: string; parentId?: numb
 }
 
 export function deleteCategory(id: number) {
-  return request<any, { message: string }>({
+  return request<any, ApiResponse>({
     url: `/goods/category/${id}`,
     method: 'delete'
+  })
+}
+
+/**
+ * 根据条形码增加库存（+1）
+ * @param barcode 条形码
+ */
+export function incrementStockByBarcode(barcode: string) {
+  return request<any, ApiResponse<GoodsItem>>({
+    url: `/goods/barcode/${barcode}/stock-increment`,
+    method: 'patch'
   })
 }

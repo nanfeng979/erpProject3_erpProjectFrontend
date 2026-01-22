@@ -61,6 +61,7 @@ const sidebarConfig: SidebarConfigEntry[] = [
         items: [
           { label: '商品列表', path: '/goods/list' },
           { label: '新增商品', path: '/goods/create' },
+          { label: '扫码增库', path: '/goods/barcode-stock' },
           { label: '商品类别', path: '/goods/category' }
         ]
       }

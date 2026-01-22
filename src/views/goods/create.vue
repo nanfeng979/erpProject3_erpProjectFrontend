@@ -126,7 +126,7 @@ const form = reactive<GoodsItem>({
   remark: ''
 })
 
-const validateBarcode = (rule: any, value: string, callback: any) => {
+const validateBarcode = (_rule: any, value: string, callback: any) => {
   if (value && value.length !== 13) {
     callback(new Error('条形码必须为13位'))
   } else if (value && !/^\d+$/.test(value)) {
@@ -154,8 +154,16 @@ const rules = reactive<FormRules>({
 
 onMounted(async () => {
   await fetchCategoryTree()
+  checkBarcodeFromQuery()
   checkEditMode()
 })
+
+const checkBarcodeFromQuery = () => {
+  const queryBarcode = route.query.barcode as string
+  if (queryBarcode) {
+    form.barcode = queryBarcode
+  }
+}
 
 const checkEditMode = async () => {
   const id = route.params.id

@@ -39,6 +39,12 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: '新增商品' }
       },
       {
+        path: 'barcode-stock',
+        name: 'GoodsBarcodeStock',
+        component: () => import('@/views/goods/barcode-stock.vue'),
+        meta: { title: '扫码增库' }
+      },
+      {
         path: 'edit/:id',
         name: 'GoodsEdit',
         component: () => import('@/views/goods/create.vue'),
