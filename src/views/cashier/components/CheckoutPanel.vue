@@ -16,7 +16,7 @@
             circle 
             :icon="isMaximized ? Close : FullScreen" 
             size="small"
-            @click="isMaximized = !isMaximized"
+            @click="toggleMaximize"
           />
         </el-tooltip>
       </div>
@@ -26,7 +26,7 @@
     <div class="cart-list">
       <el-table :data="cartItems" height="100%" stripe style="width: 100%">
         <el-table-column prop="name" label="品名" show-overflow-tooltip />
-        <el-table-column prop="quantity" label="数量" width="100">
+        <el-table-column prop="quantity" label="数量" width="120">
           <template #default="{ row }">
             <el-input-number 
               v-model="row.quantity" 
@@ -123,6 +123,22 @@ const emit = defineEmits<{
 // FullScreen Mode
 const isMaximized = ref(false)
 
+function toggleMaximize() {
+  if (!isMaximized.value) {
+    document.documentElement.requestFullscreen?.()
+  } else {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.()
+    }
+  }
+  isMaximized.value = !isMaximized.value
+}
+
+function handleFullscreenChange() {
+  // 同步浏览器原生全屏状态
+  isMaximized.value = !!document.fullscreenElement
+}
+
 // Scan Mode
 const isScanEnabled = ref(true)
 const scanBuffer = ref('')
@@ -145,19 +161,15 @@ const totalAmount = computed(() => {
 onMounted(() => {
   searchCustomer('')
   window.addEventListener('keydown', handleKeyDown)
+  document.addEventListener('fullscreenchange', handleFullscreenChange)
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeyDown)
+  document.removeEventListener('fullscreenchange', handleFullscreenChange)
 })
 
 async function handleKeyDown(e: KeyboardEvent) {
-  // ESC 退出全屏
-  if (e.key === 'Escape' && isMaximized.value) {
-    isMaximized.value = false
-    return
-  }
-
   if (!isScanEnabled.value) return
 
   // 排除正在输入的情况
