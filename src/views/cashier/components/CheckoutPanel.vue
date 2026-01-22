@@ -1,6 +1,15 @@
 <template>
   <div class="right-panel">
-    <div class="panel-header">收银台</div>
+    <div class="panel-header">
+      <span>收银台</span>
+      <el-switch
+        v-model="isScanEnabled"
+        inline-prompt
+        active-text="扫码中"
+        inactive-text="常态"
+        style="--el-switch-on-color: #13ce66"
+      />
+    </div>
     
     <!-- 购物车列表 -->
     <div class="cart-list">
@@ -79,12 +88,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { Close } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getCustomerList, type CustomerItem } from '@/api/customer'
 import { createOrder, type CreateOrderData } from '@/api/order'
-import type { GoodsItem } from '@/api/goods'
+import { getGoodsList, type GoodsItem } from '@/api/goods'
 
 interface CartItem extends GoodsItem {
   quantity: number
@@ -97,7 +106,12 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'remove-from-cart', index: number): void
   (e: 'checkout-success'): void
+  (e: 'add-to-cart', item: GoodsItem): void
 }>()
+
+// Scan Mode
+const isScanEnabled = ref(false)
+const scanBuffer = ref('')
 
 // Form Data
 const form = reactive({
@@ -116,7 +130,62 @@ const totalAmount = computed(() => {
 
 onMounted(() => {
   searchCustomer('')
+  window.addEventListener('keydown', handleKeyDown)
 })
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeyDown)
+})
+
+async function handleKeyDown(e: KeyboardEvent) {
+  if (!isScanEnabled.value) return
+
+  // 排除正在输入的情况
+  const target = e.target as HTMLElement
+  if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+    return
+  }
+
+  // N键查看当前输入
+  if (e.key.toLowerCase() === 'n') {
+    e.preventDefault()
+    ElMessageBox.alert(`当前已录入条码: ${scanBuffer.value || '空'}`, '扫码预览', {
+      confirmButtonText: '确定'
+    })
+    return
+  }
+
+  // 只能是数字
+  if (/^\d$/.test(e.key)) {
+    scanBuffer.value += e.key
+    if (scanBuffer.value.length === 13) {
+      const barcode = scanBuffer.value
+      scanBuffer.value = '' // 先清空，防止快速连续扫码
+      await processBarcode(barcode)
+    }
+  }
+}
+
+async function processBarcode(barcode: string) {
+  try {
+    const res = await getGoodsList({ barcode })
+    let list: GoodsItem[] = []
+    if (res.data && Array.isArray(res.data.list)) {
+      list = res.data.list
+    } else if (Array.isArray(res.data)) {
+      list = res.data
+    }
+
+    if (list.length > 0) {
+      emit('add-to-cart', list[0])
+      ElMessage.success(`扫码添加: ${list[0].name}`)
+    } else {
+      ElMessage.error(`识别到未知商品: ${barcode}`)
+    }
+  } catch (error) {
+    ElMessage.error('条码库查询失败')
+  }
+}
 
 async function searchCustomer(query: string) {
   customerLoading.value = true
@@ -223,5 +292,8 @@ async function handleCheckout() {
   background-color: #fafafa;
   border-top-left-radius: 4px;
   border-top-right-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 </style>

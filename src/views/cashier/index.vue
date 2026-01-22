@@ -20,6 +20,7 @@
     <CheckoutPanel 
       :cart-items="cartItems" 
       @remove-from-cart="removeFromCart" 
+      @add-to-cart="addToCart"
       @checkout-success="handleCheckoutSuccess"
     />
   </div>
