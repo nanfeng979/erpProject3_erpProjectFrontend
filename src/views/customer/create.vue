@@ -51,7 +51,7 @@
           <el-button type="primary" :loading="loading" @click="submitForm">
             {{ isEdit ? '保存修改' : '立即创建' }}
           </el-button>
-          <el-button @click="closeForm">{{ isEdit ? '取消' : '重置' }}</el-button>
+          <el-button @click="cancelForm">{{ isEdit ? '取消' : '重置' }}</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -142,6 +142,19 @@ async function submitForm() {
       }
     }
   })
+}
+
+function cancelForm() {
+  if (isEdit.value) {
+    closeForm()
+  } else {
+    form.name = ''
+    form.phone = ''
+    form.address = ''
+    form.remark = ''
+    form.extraFields = {}
+    formRef.value?.clearValidate()
+  }
 }
 
 function closeForm() {
