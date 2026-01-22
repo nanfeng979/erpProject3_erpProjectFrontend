@@ -137,7 +137,7 @@
 
 ## 3. 商品系统 (Goods Module)
 
-### 3.1 获取商品列表 (示例: 茶)
+### 3.1 获取预览商品列表 (Tea 专用)
 - **接口**: `GET /goods/tea`
 - **参数**:
   - `page`: 1
@@ -158,16 +158,62 @@
   }
   ```
 
-### 3.2 新增商品词条
-- **接口**: `POST /goods/tea`
+### 3.2 获取通用商品列表
+- **接口**: `GET /goods`
+- **参数**:
+  - `page`: 1
+  - `pageSize`: 10
+  - `name`: (可选) 模糊搜索
+  - `categoryId`: (可选) 类别ID筛选
+  - `barcode`: (可选) 条形码精确查询
+- **响应示例**:
+  ```json
+  {
+    "code": 200,
+    "total": 100,
+    "data": [
+      {
+        "id": 101,
+        "name": "极品红茶",
+        "categoryId": 3,
+        "categoryName": "红茶",
+        "price": 388,
+        "stock": 20,
+        "creator": "admin",
+        "createTime": "..."
+      }
+    ]
+  }
+  ```
+
+### 3.3 新增商品
+- **接口**: `POST /goods`
 - **请求参数**:
   ```json
   {
     "name": "碧螺春",
+    "categoryId": 2,
     "price": 158.00,
-    "stock": 100
+    "purchasePrice": 80.00,
+    "stock": 100,
+    "barcode": "6901234567890",
+    "remark": "高档礼盒"
   }
   ```
+
+### 3.4 编辑商品
+- **接口**: `PUT /goods/{id}`
+- **描述**: 修改商品属性。
+- **权限**: 仅 creator、admin 或 creator 的上级。
+- **请求参数**: 同新增，支持增量更新。
+
+### 3.5 删除商品
+- **接口**: `DELETE /goods/{id}`
+- **权限**: 仅 creator、admin 或 creator 的上级。
+
+### 3.6 获取商品详情
+- **接口**: `GET /goods/{id}`
+- **响应示例**: 同列表项，包含完整属性。
 
 ### 3.0 商品类别管理（多级）
 - **接口**: `GET /goods/category/tree`

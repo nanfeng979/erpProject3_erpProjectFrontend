@@ -39,6 +39,12 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: '新增商品' }
       },
       {
+        path: 'edit/:id',
+        name: 'GoodsEdit',
+        component: () => import('@/views/goods/create.vue'),
+        meta: { title: '编辑商品', noTag: true }
+      },
+      {
         path: 'category',
         name: 'GoodsCategory',
         component: () => import('@/views/goods/category.vue'),

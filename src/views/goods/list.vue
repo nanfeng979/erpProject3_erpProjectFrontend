@@ -100,15 +100,6 @@
         />
       </div>
     </el-card>
-
-    <!-- 编辑弹窗后续可增加，这里先简单提示 -->
-    <el-dialog v-model="editDialogVisible" title="编辑商品" width="600px">
-      <p>功能完善中，当前重点展示权限控制逻辑。</p>
-      <template #footer>
-        <el-button @click="editDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="editDialogVisible = false">确定</el-button>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -118,6 +109,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getGoodsList, deleteGoods, getCategoryTree, type GoodsItem } from '@/api/goods'
 import { useUserStore } from '@/store/user'
+import router from '@/router'
 
 defineOptions({ name: 'GoodsList' })
 
@@ -127,7 +119,6 @@ const goodsList = ref<any[]>([])
 const total = ref(0)
 const categoryOptions = ref<any[]>([])
 const categoryMap = ref<Record<number, string>>({})
-const editDialogVisible = ref(false)
 
 const queryParams = reactive({
   page: 1,
@@ -230,7 +221,7 @@ const hasPermission = (row: any) => {
 }
 
 const handleEdit = (row: any) => {
-  editDialogVisible.value = true
+  router.push(`/goods/edit/${row.id}`)
 }
 
 const handleDelete = (row: any) => {

@@ -37,6 +37,13 @@ export function getGoodsList(params?: any) {
   })
 }
 
+export function getGoodsDetail(id: number | string) {
+  return request<any, { data: GoodsItem }>({
+    url: `/goods/${id}`,
+    method: 'get'
+  })
+}
+
 export function createGoods(data: GoodsItem) {
   return request({
     url: '/goods',

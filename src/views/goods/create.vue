@@ -3,7 +3,8 @@
     <el-card>
       <template #header>
         <div class="card-header">
-          <span>新增商品</span>
+          <span>{{ isEdit ? '编辑商品' : '新增商品' }}</span>
+          <el-button v-if="isEdit" type="info" link @click="$router.back()">返回</el-button>
         </div>
       </template>
       <el-form 
@@ -88,8 +89,10 @@
         <slot name="extra-fields"></slot>
 
         <el-form-item>
-          <el-button type="primary" :loading="loading" @click="onSubmit">立即创建</el-button>
-          <el-button @click="resetForm">重置</el-button>
+          <el-button type="primary" :loading="loading" @click="onSubmit">
+            {{ isEdit ? '确认修改' : '立即创建' }}
+          </el-button>
+          <el-button @click="resetForm">{{ isEdit ? '还原' : '重置' }}</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -99,13 +102,18 @@
 <script setup lang="ts">
 
 import { ref, reactive, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { createGoods, getCategoryTree, type GoodsItem } from '@/api/goods'
+import { createGoods, updateGoods, getGoodsDetail, getCategoryTree, type GoodsItem } from '@/api/goods'
 
 defineOptions({ name: 'GoodsCreate' })
 
+const route = useRoute()
+const router = useRouter()
 const formRef = ref<FormInstance>()
 const loading = ref(false)
+const isEdit = ref(false)
+const goodsId = ref<number>()
 const categoryOptions = ref<any[]>([])
 
 const form = reactive<GoodsItem>({
@@ -146,7 +154,33 @@ const rules = reactive<FormRules>({
 
 onMounted(async () => {
   await fetchCategoryTree()
+  checkEditMode()
 })
+
+const checkEditMode = async () => {
+  const id = route.params.id
+  if (id) {
+    isEdit.value = true
+    goodsId.value = Number(id)
+    await fetchGoodsDetail()
+  }
+}
+
+const fetchGoodsDetail = async () => {
+  if (!goodsId.value) return
+  loading.value = true
+  try {
+    const res = await getGoodsDetail(goodsId.value)
+    if (res.code === 200) {
+      Object.assign(form, res.data)
+    }
+  } catch (error) {
+    console.error('获取商品详情失败', error)
+    ElMessage.error('无法获取商品详情')
+  } finally {
+    loading.value = false
+  }
+}
 
 const fetchCategoryTree = async () => {
   try {
@@ -163,12 +197,22 @@ const onSubmit = async () => {
     if (valid) {
       loading.value = true
       try {
-        const res: any = await createGoods(form)
-        if (res.code === 200) {
-          ElMessage.success('商品创建成功')
-          resetForm()
+        let res: any
+        if (isEdit.value && goodsId.value) {
+          res = await updateGoods(goodsId.value, form)
         } else {
-          ElMessage.error(res.message || '创建失败')
+          res = await createGoods(form)
+        }
+
+        if (res.code === 200) {
+          ElMessage.success(isEdit.value ? '商品修改成功' : '商品创建成功')
+          if (isEdit.value) {
+            router.push('/goods/list')
+          } else {
+            resetForm()
+          }
+        } else {
+          ElMessage.error(res.message || (isEdit.value ? '修改失败' : '创建失败'))
         }
       } catch (error) {
         console.error(error)
@@ -182,6 +226,9 @@ const onSubmit = async () => {
 const resetForm = () => {
   if (!formRef.value) return
   formRef.value.resetFields()
+  if (isEdit.value) {
+     fetchGoodsDetail()
+  }
 }
 </script>
 
