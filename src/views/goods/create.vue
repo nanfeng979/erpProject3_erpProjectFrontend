@@ -39,6 +39,7 @@
                 :min="0" 
                 style="width: 100%"
                 placeholder="可选，未填为0"
+                @focus="handleInputNumberFocus"
               />
             </el-form-item>
           </el-col>
@@ -51,6 +52,7 @@
                 :min="0" 
                 style="width: 100%"
                 placeholder="可选，未填为0"
+                @focus="handleInputNumberFocus"
               />
             </el-form-item>
           </el-col>
@@ -64,6 +66,7 @@
             :min="0" 
             style="width: 100%"
             placeholder="可选，未填为0"
+            @focus="handleInputNumberFocus"
           />
         </el-form-item>
 
@@ -100,6 +103,13 @@
 </template>
 
 <script setup lang="ts">
+// 让 el-input-number 获取焦点时全选内容
+function handleInputNumberFocus(e: FocusEvent) {
+  const input = (e.target as HTMLElement).querySelector?.('input') || e.target as HTMLInputElement
+  if (input && typeof input.select === 'function') {
+    input.select()
+  }
+}
 
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
