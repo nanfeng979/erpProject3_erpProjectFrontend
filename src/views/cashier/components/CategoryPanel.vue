@@ -6,8 +6,8 @@
       :data="data"
       :props="{ label: 'name', children: 'children' }"
       node-key="id"
-      highlight-current
       default-expand-all
+      :expand-on-click-node="false"
       @node-click="handleNodeClick"
     >
       <template #default="{ node, data }">

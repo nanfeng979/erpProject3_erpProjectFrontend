@@ -9,7 +9,8 @@
       
       <!-- 商品网格展示 -->
       <GoodsPanel 
-        :goods="filteredGoods" 
+        :top-goods="filteredGoodsTop" 
+        :rest-goods="filteredGoodsRest" 
         :loading="loading" 
         @add-to-cart="addToCart" 
       />
@@ -37,8 +38,10 @@ defineOptions({ name: 'CashierIndex' })
 // Data
 const categoryTree = ref<any[]>([])
 const allGoods = ref<GoodsItem[]>([])
-const filteredGoods = ref<GoodsItem[]>([])
+const filteredGoodsTop = ref<GoodsItem[]>([])
+const filteredGoodsRest = ref<GoodsItem[]>([])
 const loading = ref(false)
+const activeCategoryId = ref<number | null>(null)
 
 // Cart
 interface CartItem extends GoodsItem {
@@ -65,7 +68,9 @@ async function fetchAllGoods() {
     } else if (Array.isArray(res.data)) {
        allGoods.value = res.data
     }
-    filteredGoods.value = allGoods.value
+    // 默认全部商品展示
+    filteredGoodsTop.value = []
+    filteredGoodsRest.value = allGoods.value
   } finally {
     loading.value = false
   }
@@ -73,8 +78,17 @@ async function fetchAllGoods() {
 
 // Category Filter Logic
 function handleCategoryClick(data: any) {
+  if (activeCategoryId.value === data.id) {
+    // 再次点击同类别，取消置顶
+    activeCategoryId.value = null
+    filteredGoodsTop.value = []
+    filteredGoodsRest.value = allGoods.value
+    return
+  }
+  activeCategoryId.value = data.id
   const targetIds = getSubCategoryIds(data)
-  filteredGoods.value = allGoods.value.filter(g => targetIds.includes(g.categoryId))
+  filteredGoodsTop.value = allGoods.value.filter(g => targetIds.includes(g.categoryId))
+  filteredGoodsRest.value = allGoods.value.filter(g => !targetIds.includes(g.categoryId))
 }
 
 function getSubCategoryIds(node: any): number[] {

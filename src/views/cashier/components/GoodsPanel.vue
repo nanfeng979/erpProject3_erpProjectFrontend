@@ -2,9 +2,24 @@
   <div class="goods-panel">
     <div class="panel-header">商品选择</div>
     <div class="goods-grid" v-loading="loading">
+      <!-- 置顶商品 -->
+      <template v-if="topGoods.length">
+        <div 
+          v-for="item in topGoods" 
+          :key="'top-' + item.id" 
+          class="goods-item"
+          @click="emit('add-to-cart', item)"
+        >
+          <div class="goods-name">{{ item.name }}</div>
+          <div class="goods-price">¥{{ item.price }}</div>
+          <div class="goods-stock">库: {{ item.stock }}</div>
+        </div>
+        <div class="goods-divider"><span>—— 其它商品 ——</span></div>
+      </template>
+      <!-- 其它商品 -->
       <div 
-        v-for="item in goods" 
-        :key="item.id" 
+        v-for="item in restGoods" 
+        :key="'rest-' + item.id" 
         class="goods-item"
         @click="emit('add-to-cart', item)"
       >
@@ -12,7 +27,7 @@
         <div class="goods-price">¥{{ item.price }}</div>
         <div class="goods-stock">库: {{ item.stock }}</div>
       </div>
-      <div v-if="goods.length === 0" class="empty-goods">
+      <div v-if="!topGoods.length && !restGoods.length" class="empty-goods">
         暂无商品
       </div>
     </div>
@@ -22,8 +37,9 @@
 <script setup lang="ts">
 import type { GoodsItem } from '@/api/goods'
 
-defineProps<{
-  goods: GoodsItem[]
+const props = defineProps<{
+  topGoods: GoodsItem[]
+  restGoods: GoodsItem[]
   loading: boolean
 }>()
 
@@ -87,6 +103,34 @@ const emit = defineEmits<{
       .goods-stock {
         font-size: 12px;
         color: #909399;
+      }
+    }
+
+    .goods-divider {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: #bbb;
+      margin: 10px 0 10px 0;
+      font-size: 13px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      span {
+        background: #fff;
+        padding: 0 10px;
+        z-index: 1;
+      }
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 1px;
+        background: #e4e7ed;
+        z-index: 0;
       }
     }
 
