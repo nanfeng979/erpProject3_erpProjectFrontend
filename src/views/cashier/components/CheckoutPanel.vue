@@ -110,7 +110,7 @@ const emit = defineEmits<{
 }>()
 
 // Scan Mode
-const isScanEnabled = ref(false)
+const isScanEnabled = ref(true)
 const scanBuffer = ref('')
 
 // Form Data
@@ -170,14 +170,18 @@ async function processBarcode(barcode: string) {
   try {
     const res = await getGoodsList({ barcode })
     let list: GoodsItem[] = []
+    // @ts-ignore
     if (res.data && Array.isArray(res.data.list)) {
+    // @ts-ignore
       list = res.data.list
     } else if (Array.isArray(res.data)) {
       list = res.data
     }
 
     if (list.length > 0) {
+    // @ts-ignore
       emit('add-to-cart', list[0])
+    // @ts-ignore
       ElMessage.success(`扫码添加: ${list[0].name}`)
     } else {
       ElMessage.error(`识别到未知商品: ${barcode}`)
