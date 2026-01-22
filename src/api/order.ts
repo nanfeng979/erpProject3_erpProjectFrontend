@@ -44,3 +44,12 @@ export function voidOrder(id: number | string) {
     method: 'post'
   })
 }
+
+export function exportOrder(params?: any) {
+  return request({
+    url: '/order/export',
+    method: 'get',
+    params,
+    responseType: 'blob'
+  })
+}

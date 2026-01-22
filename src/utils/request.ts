@@ -27,6 +27,13 @@ service.interceptors.request.use(
 // Response interceptor
 service.interceptors.response.use(
   response => {
+    // 如果响应类型是 blob/arraybuffer，直接返回 response（包含 headers，以便获取文件名等）或 response.data
+    // 这里为了简便，如果需要文件名可能需要返回 response，但现有逻辑是返回 res
+    // 我们约定：如果是 blob，直接返回 data
+    if (response.config.responseType === 'blob' || response.config.responseType === 'arraybuffer') {
+      return response
+    }
+
     const res = response.data
     // 兼容 200 或 20000 成功码
     if (res.code !== 200 && res.code !== 20000) {

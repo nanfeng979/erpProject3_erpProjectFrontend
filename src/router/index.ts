@@ -125,6 +125,12 @@ const routes: Array<RouteRecordRaw> = [
         name: 'OrderTrash',
         component: () => import('@/views/order/list.vue'),
         meta: { title: '废弃订单', isTrash: true }
+      },
+      {
+        path: 'export',
+        name: 'OrderExport',
+        component: () => import('@/views/order/export.vue'),
+        meta: { title: '订单导出' }
       }
     ]
   },

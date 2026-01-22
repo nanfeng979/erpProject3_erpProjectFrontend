@@ -109,7 +109,8 @@ const sidebarConfig: SidebarConfigEntry[] = [
         title: '订单管理',
         items: [
           { label: '正常订单', path: '/order/list' },
-          { label: '废弃订单', path: '/order/trash' }
+          { label: '废弃订单', path: '/order/trash' },
+          { label: '订单导出', path: '/order/export' }
         ]
       }
     ]

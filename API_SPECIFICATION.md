@@ -408,6 +408,17 @@
 - **描述**: 将订单状态置为 `void`，同时**必须回滚（增加）对应商品的库存**。
 - **响应**: `{"code": 200, "message": "订单已废弃"}`
 
+### 5.5 导出订单
+- **接口**: `GET /order/export`
+- **描述**: 根据过滤条件导出符合规则的所有订单数据（Excel格式）。
+- **参数**:
+  - `startDate`: (可选) 开始日期 YYYY-MM-DD
+  - `endDate`: (可选) 结束日期 YYYY-MM-DD
+  - `customerId`: (可选) 客户ID
+  - `status`: (可选) 订单状态，默认导出所有非废弃订单
+- **响应**: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` (二进制流)
+
+
 ---
 
 ## 6. 后端开发注意事项
