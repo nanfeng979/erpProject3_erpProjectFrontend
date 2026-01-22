@@ -51,7 +51,7 @@
           <el-button type="primary" :loading="loading" @click="submitForm">
             {{ isEdit ? '保存修改' : '立即创建' }}
           </el-button>
-          <el-button @click="resetForm">{{ isEdit ? '取消' : '重置' }}</el-button>
+          <el-button @click="closeForm">{{ isEdit ? '取消' : '重置' }}</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -59,15 +59,18 @@
 </template>
 
 <script setup lang="ts">
+
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { createCustomer, getCustomerDetail, updateCustomer } from '@/api/customer'
+import { useTagsViewStore } from '@/store/tagsView'
 
 defineOptions({ name: 'CustomerCreate' })
 
 const route = useRoute()
 const router = useRouter()
+const tagsViewStore = useTagsViewStore()
 const formRef = ref<FormInstance>()
 const loading = ref(false)
 
@@ -127,7 +130,7 @@ async function submitForm() {
           await createCustomer(form)
           ElMessage.success('客户创建成功')
         }
-        router.push('/customer/list')
+        closeForm()
       } catch (error: any) {
         if (error.code === 403) {
           ElMessage.error(error.message || '您没有权限操作此客户')
@@ -141,13 +144,14 @@ async function submitForm() {
   })
 }
 
-function resetForm() {
-  if (isEdit.value) {
-    router.back()
-  } else {
-    formRef.value?.resetFields()
-  }
+function closeForm() {
+  router.back()
+  // 关闭当前标签页并删除tag
+  const currentPath = router.currentRoute.value.fullPath
+  // 删除tag
+  tagsViewStore.delView({ path: currentPath })
 }
+
 </script>
 
 <style lang="scss" scoped>
