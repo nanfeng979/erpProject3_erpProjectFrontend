@@ -141,6 +141,7 @@ import { Lock, Unlock, Plus } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { createGoods, updateGoods, getGoodsDetail, getCategoryTree, type GoodsItem } from '@/api/goods'
+import { useTagsViewStore } from '@/store/tagsView'
 
 defineOptions({ name: 'GoodsCreate' })
 
@@ -151,7 +152,7 @@ const loading = ref(false)
 const isEdit = ref(false)
 const goodsId = ref<number>()
 const categoryOptions = ref<any[]>([])
-
+const tagsViewStore = useTagsViewStore()
 
 const form = reactive<GoodsItem>({
   name: '',
@@ -317,6 +318,10 @@ const onSubmit = async () => {
           ElMessage.success(isEdit.value ? '商品修改成功' : '商品创建成功')
           if (isEdit.value) {
             router.push('/goods/list')
+            // 关闭当前标签页并删除tag
+            const currentPath = router.currentRoute.value.fullPath
+            // 删除tag
+            tagsViewStore.delView({ path: currentPath })
           } else {
             resetForm()
           }
