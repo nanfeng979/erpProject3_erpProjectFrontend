@@ -65,15 +65,22 @@
         </el-row>
 
         <el-form-item label="库存数量" prop="stock">
-          <el-input-number 
-            v-model="form.stock" 
-            :precision="0" 
-            :step="1" 
-            :min="0" 
-            style="width: 100%"
-            placeholder="可选，未填为0"
-            @focus="handleInputNumberFocus"
-          />
+          <div class="stock-with-scan">
+            <el-input-number 
+              v-model="form.stock" 
+              :precision="0" 
+              :step="1" 
+              :min="0" 
+              class="stock-input"
+              placeholder="可选，未填为0"
+              @focus="handleInputNumberFocus"
+            />
+              <el-tooltip content="扫码条形码新增库存">
+                <el-button type="default" @click="goToBarcodeStock" size="small" class="scan-btn">
+                  <el-icon><Plus /></el-icon>
+                </el-button>
+              </el-tooltip>
+          </div>
         </el-form-item>
 
         <el-form-item label="条形码" prop="barcode">
@@ -130,7 +137,7 @@ function handleInputNumberFocus(e: FocusEvent) {
 }
 
 import { ref, reactive, onMounted, watch, computed } from 'vue'
-import { Lock, Unlock } from '@element-plus/icons-vue'
+import { Lock, Unlock, Plus } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { createGoods, updateGoods, getGoodsDetail, getCategoryTree, type GoodsItem } from '@/api/goods'
@@ -331,6 +338,10 @@ const resetForm = () => {
   // 还原为初始值
   Object.assign(form, JSON.parse(JSON.stringify(initialForm)))
 }
+
+const goToBarcodeStock = () => {
+  router.push('/goods/barcode-stock')
+}
 </script>
 
 <style scoped>
@@ -357,6 +368,24 @@ const resetForm = () => {
 }
 .profit-negative {
   color: #f56c6c;
+}
+.stock-with-scan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stock-input {
+  width: 200px;
+}
+.scan-btn {
+  padding: 2px 4px;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  box-shadow: none;
+  border-color: #e4e7ed;
+  background: #f5f7fa;
+  color: #909399;
 }
 .card-header {
   display: flex;
