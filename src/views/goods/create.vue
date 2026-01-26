@@ -30,32 +30,38 @@
         </el-form-item>
 
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="10">
             <el-form-item label="进货价格" prop="purchasePrice">
               <el-input-number 
-                  v-model="form.purchasePrice" 
-                  :precision="2" 
-                  :step="getStep(form.purchasePrice)" 
-                  :min="0" 
-                  style="width: 100%"
-                  placeholder="可选，未填为0"
-                  @focus="handleInputNumberFocus"
-                />
+                v-model="form.purchasePrice" 
+                :precision="2" 
+                :step="getStep(form.purchasePrice)" 
+                :min="0" 
+                class="price-input"
+                placeholder="可选，未填为0"
+                @focus="handleInputNumberFocus"
+              />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="10">
             <el-form-item label="销售价格" prop="price">
-              <el-input-number 
+              <div class="price-with-profit">
+                <el-input-number 
                   v-model="form.price" 
                   :precision="2" 
                   :step="getStep(form.price)" 
-                  :min="0" 
-                  style="width: 100%"
+                  :min="0"
+                  class="price-input"
                   placeholder="可选，未填为0"
                   @focus="handleInputNumberFocus"
                 />
+              </div>
             </el-form-item>
           </el-col>
+                <div class="profit-info" style="margin-left:4px;">
+                  <div :class="{'profit-negative': profitValue < 0}">利润：{{ profitValueText }}</div>
+                  <div :class="{'profit-negative': profitValue < 0}">利润率：{{ profitRateText }}</div>
+                </div>
         </el-row>
 
         <el-form-item label="库存数量" prop="stock">
@@ -123,7 +129,7 @@ function handleInputNumberFocus(e: FocusEvent) {
   }
 }
 
-import { ref, reactive, onMounted, watch } from 'vue'
+import { ref, reactive, onMounted, watch, computed } from 'vue'
 import { Lock, Unlock } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
@@ -178,6 +184,23 @@ const toggleBarcodeLock = () => {
     barcodeLockAuto = false // 用户手动切换后不再自动锁定
   }
 }
+
+const profitValue = computed(() => {
+  const purchase = Number(form.purchasePrice) || 0
+  const sale = Number(form.price) || 0
+  return sale - purchase
+})
+
+const profitValueText = computed(() => {
+  if (!form.price && !form.purchasePrice) return '--'
+  return profitValue.value.toFixed(2)
+})
+
+const profitRateText = computed(() => {
+  const purchase = Number(form.purchasePrice) || 0
+  if (purchase <= 0) return '--'
+  return `${((profitValue.value / purchase) * 100).toFixed(2)}%`
+})
 
 // 根据当前值决定步进大小：小金额 -> 小步进，金额越大步进越大
 const STEP_RULES = [
@@ -317,6 +340,23 @@ const resetForm = () => {
 .goods-form {
   max-width: 800px;
   margin-top: 20px;
+}
+.price-input {
+  width: 200px;
+}
+.price-with-profit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.profit-info {
+  font-size: 12px;
+  color: #606266;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.profit-negative {
+  color: #f56c6c;
 }
 .card-header {
   display: flex;
