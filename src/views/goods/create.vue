@@ -33,27 +33,27 @@
           <el-col :span="12">
             <el-form-item label="进货价格" prop="purchasePrice">
               <el-input-number 
-                v-model="form.purchasePrice" 
-                :precision="2" 
-                :step="0.1" 
-                :min="0" 
-                style="width: 100%"
-                placeholder="可选，未填为0"
-                @focus="handleInputNumberFocus"
-              />
+                  v-model="form.purchasePrice" 
+                  :precision="2" 
+                  :step="getStep(form.purchasePrice)" 
+                  :min="0" 
+                  style="width: 100%"
+                  placeholder="可选，未填为0"
+                  @focus="handleInputNumberFocus"
+                />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="销售价格" prop="price">
               <el-input-number 
-                v-model="form.price" 
-                :precision="2" 
-                :step="0.1" 
-                :min="0" 
-                style="width: 100%"
-                placeholder="可选，未填为0"
-                @focus="handleInputNumberFocus"
-              />
+                  v-model="form.price" 
+                  :precision="2" 
+                  :step="getStep(form.price)" 
+                  :min="0" 
+                  style="width: 100%"
+                  placeholder="可选，未填为0"
+                  @focus="handleInputNumberFocus"
+                />
             </el-form-item>
           </el-col>
         </el-row>
@@ -76,7 +76,19 @@
             placeholder="可选，13位条形码"
             maxlength="13"
             show-word-limit
-          />
+            :readonly="barcodeLocked"
+          >
+            <template #append>
+              <template v-if="form.barcode && form.barcode.length === 13">
+                <el-tooltip :content="barcodeLocked ? '点击解锁编辑' : '点击锁定'">
+                  <el-button @click="toggleBarcodeLock" circle size="small">
+                    <el-icon v-if="barcodeLocked"><Lock /></el-icon>
+                    <el-icon v-else><Unlock /></el-icon>
+                  </el-button>
+                </el-tooltip>
+              </template>
+            </template>
+          </el-input>
         </el-form-item>
 
         <el-form-item label="商品备注" prop="remark">
@@ -111,7 +123,8 @@ function handleInputNumberFocus(e: FocusEvent) {
   }
 }
 
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
+import { Lock, Unlock } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { createGoods, updateGoods, getGoodsDetail, getCategoryTree, type GoodsItem } from '@/api/goods'
@@ -126,6 +139,7 @@ const isEdit = ref(false)
 const goodsId = ref<number>()
 const categoryOptions = ref<any[]>([])
 
+
 const form = reactive<GoodsItem>({
   name: '',
   categoryId: undefined as any, // Initial value
@@ -135,6 +149,52 @@ const form = reactive<GoodsItem>({
   barcode: '',
   remark: ''
 })
+
+// 记录初始值
+let initialForm = {} as GoodsItem
+function recordInitialForm() {
+  initialForm = JSON.parse(JSON.stringify(form))
+}
+
+// 条形码锁定逻辑
+const barcodeLocked = ref(false)
+let barcodeLockAuto = true // 是否允许自动锁定
+
+watch(() => form.barcode, (val, oldVal) => {
+  if (barcodeLockAuto) {
+    if (val && !oldVal) {
+      barcodeLocked.value = true
+    }
+    if (!val) {
+      barcodeLocked.value = false
+      barcodeLockAuto = true // 清空时恢复自动锁定
+    }
+  }
+})
+
+const toggleBarcodeLock = () => {
+  if (form.barcode) {
+    barcodeLocked.value = !barcodeLocked.value
+    barcodeLockAuto = false // 用户手动切换后不再自动锁定
+  }
+}
+
+// 根据当前值决定步进大小：小金额 -> 小步进，金额越大步进越大
+const STEP_RULES = [
+  { limit: 50, step: 0.5 },
+  { limit: 100, step: 1 },
+  { limit: 500, step: 5 },
+  { limit: 1000, step: 10 },
+]
+
+const getStep = (val?: number) => {
+  const v = Math.abs(val ?? 0)
+  for (const r of STEP_RULES) {
+    if (v < r.limit) return r.step
+  }
+  return 50
+}
+
 
 const validateBarcode = (_rule: any, value: string, callback: any) => {
   if (value && value.length !== 13) {
@@ -165,7 +225,8 @@ const rules = reactive<FormRules>({
 onMounted(async () => {
   await fetchCategoryTree()
   checkBarcodeFromQuery()
-  checkEditMode()
+  await checkEditMode()
+  recordInitialForm()
 })
 
 const checkBarcodeFromQuery = () => {
@@ -244,9 +305,8 @@ const onSubmit = async () => {
 const resetForm = () => {
   if (!formRef.value) return
   formRef.value.resetFields()
-  if (isEdit.value) {
-     fetchGoodsDetail()
-  }
+  // 还原为初始值
+  Object.assign(form, JSON.parse(JSON.stringify(initialForm)))
 }
 </script>
 

@@ -63,7 +63,11 @@
           </template>
         </el-table-column>
         <el-table-column prop="creator" label="创建者" width="100" align="center" />
-        <el-table-column prop="remark" label="备注" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="remark" label="备注" min-width="150" show-overflow-tooltip>
+          <template #default="{ row }">
+            {{ row.remark ? row.remark : '-' }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="180" fixed="right" align="center">
           <template #default="scope">
             <el-button
