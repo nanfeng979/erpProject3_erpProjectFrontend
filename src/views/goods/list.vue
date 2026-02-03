@@ -108,10 +108,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, warn } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getGoodsList, deleteGoods, getCategoryTree, type GoodsItem } from '@/api/goods'
+import { getGoodsList, deleteGoods, getCategoryTree } from '@/api/goods'
 import { useUserStore } from '@/store/user'
 import router from '@/router'
 

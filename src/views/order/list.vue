@@ -109,10 +109,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh } from '@element-plus/icons-vue'
 import { getOrderList, getOrderDetail, voidOrder } from '@/api/order'
 
 defineOptions({ name: 'OrderList' })

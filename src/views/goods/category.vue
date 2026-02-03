@@ -92,7 +92,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { Search, Plus, Edit, Delete, FolderOpened, Document, InfoFilled } from '@element-plus/icons-vue'
+import { FolderOpened, Document, InfoFilled } from '@element-plus/icons-vue'
 import { getCategoryTree, addCategory, updateCategory, deleteCategory } from '@/api/goods'
 
 // 商业化定义

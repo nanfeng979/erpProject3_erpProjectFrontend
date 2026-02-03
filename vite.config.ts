@@ -4,6 +4,11 @@ import path from 'path'
 
 // https://vite.dev/config/
 export default defineConfig({
+  server: {
+    host: '0.0.0.0',
+    port: 6666,
+    strictPort: true
+  },
   plugins: [vue()],
   resolve: {
     alias: {
@@ -13,7 +18,6 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        api: 'modern-compiler', // or 'modern'
         // additionalData: `@use "@/styles/variables.scss" as *;` // Optional if we want global vars
       }
     }

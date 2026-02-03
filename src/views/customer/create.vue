@@ -39,7 +39,7 @@
         <div class="extra-fields-section" v-if="Object.keys(form.extraFields).length > 0">
           <el-divider content-position="left">扩展信息</el-divider>
           <el-form-item 
-            v-for="(val, key) in form.extraFields" 
+            v-for="(, key) in form.extraFields" 
             :key="key" 
             :label="key"
           >

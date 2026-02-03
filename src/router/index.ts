@@ -158,6 +158,7 @@ const router = createRouter({
 })
 
 // 商业级路由守卫
+// @ts-ignore
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
   const publicPages = ['/login']

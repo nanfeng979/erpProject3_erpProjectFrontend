@@ -57,7 +57,6 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Edit, Delete } from '@element-plus/icons-vue'
 import { getCustomerList, deleteCustomer } from '@/api/customer'
 
 defineOptions({ name: 'CustomerList' })

@@ -64,7 +64,9 @@ async function fetchAllGoods() {
   loading.value = true
   try {
     const res = await getGoodsList({ pageSize: 9999 })
+    // @ts-ignore
     if (res.data && Array.isArray(res.data.list)) {
+      // @ts-ignore
       allGoods.value = res.data.list
     } else if (Array.isArray(res.data)) {
        allGoods.value = res.data

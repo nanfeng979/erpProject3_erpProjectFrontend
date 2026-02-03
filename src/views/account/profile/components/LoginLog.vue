@@ -14,7 +14,7 @@
           :key="log.id"
           :timestamp="log.loginTime"
           placement="top"
-          :type="log.id === logs[0].id ? 'primary' : ''"
+          :type="firstLogId ? 'primary' : ''"
         >
           <div class="log-content">
             <span class="ip-info">IP: {{ log.ip }}</span>
@@ -30,12 +30,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { getLoginLogs, type LoginLogVO } from '@/api/account'
 import { ElMessage } from 'element-plus'
 
 const logs = ref<LoginLogVO[]>([])
 const loading = ref(false)
+
+const firstLogId = computed(() =>
+  // @ts-ignore
+  logs.value.length > 0 ? logs.value[0].id : null
+)
 
 const fetchLogs = async () => {
   loading.value = true

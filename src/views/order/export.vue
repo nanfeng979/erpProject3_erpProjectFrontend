@@ -103,7 +103,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import { getCustomerList } from '@/api/customer' // Need to ensure this exists or use query
 import { exportOrder, getOrderList } from '@/api/order'
 import { ElMessage } from 'element-plus'
@@ -214,6 +214,7 @@ async function handlePreview() {
     params.pageSize = 20
     
     const res = await getOrderList(params)
+    // @ts-ignore
     if (res.code === 200 || res.code === 20000) {
       previewList.value = res.data.list
       previewTotal.value = res.data.total

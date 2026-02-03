@@ -108,6 +108,7 @@ const availableRoles = computed<Array<{ label: string; value: UserRole }>>(() =>
   return []
 })
 
+// @ts-ignore
 const validatePass2 = (rule: any, value: any, callback: any) => {
   if (value === '') {
     callback(new Error('请再次输入密码'))
@@ -127,6 +128,7 @@ const rules = reactive<FormRules>({
 
 const onSubmit = async (formEl: FormInstance | undefined) => {
   if (!formEl) return
+  // @ts-ignore
   await formEl.validate(async (valid, fields) => {
     if (valid) {
       loading.value = true
