@@ -6,7 +6,6 @@ import path from 'path'
 export default defineConfig({
   server: {
     host: '0.0.0.0',
-    port: 6666,
     strictPort: true
   },
   plugins: [vue()],
