@@ -110,15 +110,19 @@ function startFrontendServer() {
 
     fs.readFile(filePath, (error, content) => {
       if (error) {
-        if (error.code === 'ENOENT') {
-          // SPA Fallback: serve index.html for any unknown route
+        // SPA Fallback: serve index.html for any route that doesn't have a file extension
+        // or explicitly accepts HTML. This prevents serving HTML when JS/CSS is missing.
+        const isNotFile = !path.extname(urlPath)
+        const acceptsHtml = req.headers.accept?.includes('text/html')
+
+        if (isNotFile || acceptsHtml) {
           fs.readFile(path.join(process.env.DIST!, 'index.html'), (err, indexContent) => {
              res.writeHead(200, { 'Content-Type': 'text/html' })
              res.end(indexContent, 'utf-8')
           })
         } else {
-          res.writeHead(500)
-          res.end(`Server Error: ${error.code}`)
+          res.writeHead(404)
+          res.end('Not Found')
         }
       } else {
         res.writeHead(200, { 'Content-Type': contentType })
@@ -164,8 +168,9 @@ function createWindow() {
     win.loadURL(process.env.VITE_DEV_SERVER_URL)
     win.webContents.openDevTools()
   } else {
-    // win.loadFile('dist/index.html')
-    win.loadFile(path.join(process.env.DIST, 'index.html'))
+    // In production, we load from our local static server instead of file://
+    // This ensures consistent behavior and fixes SPA refresh issues
+    win.loadURL(`http://localhost:${FRONTEND_BROWSER_PORT}`)
   }
 }
 
