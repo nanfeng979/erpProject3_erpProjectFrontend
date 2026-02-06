@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain } from 'electron'
 import { spawn, ChildProcess } from 'child_process'
 import http from 'http'
 import path from 'path'
+import fs from 'fs'
 
 // The built directory structure
 //
@@ -25,6 +26,7 @@ const preload = path.join(process.env.DIST_ELECTRON, 'preload.js')
 
 const BACKEND_HOST = '127.0.0.1'
 const BACKEND_PORT = 8000
+const FRONTEND_BROWSER_PORT = 3000 // Port for external browser access
 
 function getBackendPath() {
   if (app.isPackaged) {
@@ -66,6 +68,68 @@ function killBackend() {
     backendProcess.kill()
     backendProcess = null
   }
+}
+
+/**
+ * Starts a simple HTTP server to serve the frontend dist folder.
+ * This allows browser access at http://localhost:FRONTEND_BROWSER_PORT
+ */
+function startFrontendServer() {
+  const server = http.createServer((req, res) => {
+    // Resolve file path, default to index.html for root or SPA routing
+    const urlPath = req.url?.split('?')[0] || '/'
+    let filePath = path.join(process.env.DIST!, urlPath === '/' ? 'index.html' : urlPath)
+    
+    // Safety check
+    if (!filePath.startsWith(process.env.DIST!)) {
+      res.statusCode = 403
+      res.end('Forbidden')
+      return
+    }
+
+    const extname = path.extname(filePath)
+    const mimeTypes: Record<string, string> = {
+      '.html': 'text/html',
+      '.js': 'text/javascript',
+      '.css': 'text/css',
+      '.json': 'application/json',
+      '.png': 'image/png',
+      '.jpg': 'image/jpg',
+      '.gif': 'image/gif',
+      '.svg': 'image/svg+xml',
+      '.wav': 'audio/wav',
+      '.mp4': 'video/mp4',
+      '.woff': 'application/font-woff',
+      '.ttf': 'application/font-ttf',
+      '.eot': 'application/vnd.ms-fontobject',
+      '.otf': 'application/font-otf',
+      '.wasm': 'application/wasm'
+    }
+
+    const contentType = mimeTypes[extname] || 'application/octet-stream'
+
+    fs.readFile(filePath, (error, content) => {
+      if (error) {
+        if (error.code === 'ENOENT') {
+          // SPA Fallback: serve index.html for any unknown route
+          fs.readFile(path.join(process.env.DIST!, 'index.html'), (err, indexContent) => {
+             res.writeHead(200, { 'Content-Type': 'text/html' })
+             res.end(indexContent, 'utf-8')
+          })
+        } else {
+          res.writeHead(500)
+          res.end(`Server Error: ${error.code}`)
+        }
+      } else {
+        res.writeHead(200, { 'Content-Type': contentType })
+        res.end(content, 'utf-8')
+      }
+    })
+  })
+
+  server.listen(FRONTEND_BROWSER_PORT, '0.0.0.0', () => {
+    console.log(`Frontend accessible via browser at http://localhost:${FRONTEND_BROWSER_PORT}/`)
+  })
 }
 
 async function checkBackendReady(): Promise<boolean> {
@@ -126,5 +190,8 @@ ipcMain.handle('retry-start-backend', () => {
 
 app.whenReady().then(() => {
   startBackend()
+  if (!process.env.VITE_DEV_SERVER_URL) {
+    startFrontendServer()
+  }
   createWindow()
 })
