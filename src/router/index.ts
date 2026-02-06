@@ -11,6 +11,16 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/',
+    redirect: '/launcher'
+  },
+  {
+    path: '/launcher',
+    name: 'Launcher',
+    component: () => import('@/views/Launcher.vue'),
+    meta: { title: '启动器' }
+  },
+  {
+    path: '/dashboard',
     component: Layout,
     children: [
       {

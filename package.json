@@ -39,6 +39,12 @@
       "dist-electron/**/*",
       "dist/**/*"
     ],
+    "extraResources": [
+      {
+        "from": "../erpProjectBackend/dist/backend_dist",
+        "to": "backend_dist"
+      }
+    ],
     "win": {
       "target": "nsis"
     },
