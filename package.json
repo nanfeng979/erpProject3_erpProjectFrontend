@@ -2,10 +2,10 @@
   "name": "erpprojectfrontend",
   "private": true,
   "version": "0.0.0",
-  "type": "module",
+  "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "vue-tsc -b && vite build && electron-builder",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -18,11 +18,33 @@
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
-    "@types/node": "^24.10.1",
+    "@types/node": "^24.10.10",
     "@vitejs/plugin-vue": "^6.0.1",
     "@vue/tsconfig": "^0.8.1",
+    "electron": "^40.1.0",
+    "electron-builder": "^26.7.0",
     "typescript": "~5.9.3",
     "vite": "^7.2.4",
+    "vite-plugin-electron": "^0.29.0",
+    "vite-plugin-electron-renderer": "^0.14.6",
     "vue-tsc": "^3.1.4"
+  },
+  "build": {
+    "appId": "com.erp.project",
+    "productName": "ERP Project",
+    "directories": {
+      "output": "dist_electron"
+    },
+    "files": [
+      "dist-electron/**/*",
+      "dist/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
